@@ -25,6 +25,7 @@
 
 - [架构](../ARCHITECTURE.md)、[路线图](../ROADMAP.md)、[贡献](../CONTRIBUTING.md)、[安全报告](../SECURITY.md)
 - [公开材料与交付检查](github-readiness.md)、[统一源码验收](snapshot-check.md)、[第三方归属](../THIRD_PARTY_NOTICES.md)
+- [版本与每五个 SPEC 的同步规则](versioning.md)、[CHANGELOG](../CHANGELOG.md)
 - [全部 SPEC 分类档案](../specs/README.md)、[官方资源与原创笔记](../resources/README.md)
 
 设计草案：[接入方向](design/integrations.md)、[数据模型](design/data-model.md)、[初始 MVP 验收目标](design/mvp.md)。草案与历史设计不覆盖当前能力表。

@@ -15,7 +15,7 @@ from scripts.repository_check import audit, git
 ROOT_FILES = {
     '.dockerignore', '.editorconfig', '.env.example', '.gitattributes', '.gitignore',
     'ARCHITECTURE.md', 'CONTRIBUTING.md', 'README.md', 'ROADMAP.md', 'SECURITY.md',
-    'LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md', 'docker-compose.yml', 'requirements-dev.lock',
+    'LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md', 'CHANGELOG.md', 'docker-compose.yml', 'requirements-dev.lock',
 }
 GROUPS = {
     'collector': 'product', 'dashboard': 'product', 'sdk': 'product', 'runtime': 'product',

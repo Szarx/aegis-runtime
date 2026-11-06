@@ -1,5 +1,7 @@
 # 公开材料与 GitHub 交付
 
+日常按[版本与同步规则](versioning.md)执行：逐个 SPEC 本地提交，每五个 SPEC 常规同步，下一次为 055，首个编号版本计划 v0.0.1。推送不单列 SPEC；版本/依赖/CHANGELOG 一致并完成内容、历史与验收审查后快进更新，确认 CI 再打不可移动的标签。
+
 2026-11-06 用户选定 Apache-2.0，并授权 SPEC-050 验收后公开现有仓库。此前 046 已交付私有快照及首轮 CI；“未建立远端”的旧记录只适用于对应历史时点。当前仓库为 [Szarx/aegis-runtime](https://github.com/Szarx/aegis-runtime)，最新交付结果见 [050](../specs/050-public-preview/tasks.md)。
 
 ## 哪些可以公开

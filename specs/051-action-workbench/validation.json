@@ -1,0 +1,346 @@
+{
+  "spec": "SPEC-051",
+  "status": "passed",
+  "verified_on": "2026-11-12",
+  "snapshot": {
+    "schema_version": "aegis.snapshot-check.v1",
+    "status": "passed",
+    "steps": [
+      {
+        "stage": "dependencies",
+        "status": "passed",
+        "returncode": 0
+      },
+      {
+        "stage": "repository",
+        "status": "passed",
+        "returncode": 0
+      },
+      {
+        "stage": "python",
+        "status": "passed",
+        "returncode": 0
+      },
+      {
+        "stage": "dashboard",
+        "status": "passed",
+        "returncode": 0
+      },
+      {
+        "stage": "source",
+        "status": "passed"
+      }
+    ],
+    "scope": "Local working-tree candidate bytes; no Git history, remote CI or publication approval.",
+    "before": {
+      "files": 669,
+      "sha256": "5c66da834111a88a344cd3fd1a3757f3a53b236c5de09a24fc08800af09f2526"
+    },
+    "python_tests": 398,
+    "frontend_tests": 111,
+    "after": {
+      "files": 669,
+      "sha256": "5c66da834111a88a344cd3fd1a3757f3a53b236c5de09a24fc08800af09f2526"
+    }
+  },
+  "python": {
+    "run": 398,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "postgres": true,
+    "passed": true,
+    "suites": [
+      {
+        "suite": "sdk/python/tests",
+        "run": 61,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": true
+      },
+      {
+        "suite": "policy-engine/tests",
+        "run": 24,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": true
+      },
+      {
+        "suite": "runtime/tests",
+        "run": 126,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": true
+      },
+      {
+        "suite": "collector/tests",
+        "run": 36,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": true
+      },
+      {
+        "suite": "tests/contract",
+        "run": 85,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": true
+      },
+      {
+        "suite": "tests/integration",
+        "run": 66,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": true
+      }
+    ]
+  },
+  "frontend": {
+    "status": "passed",
+    "steps": [
+      {
+        "step": "tests",
+        "returncode": 0,
+        "seconds": 2.82
+      },
+      {
+        "step": "types",
+        "returncode": 0,
+        "seconds": 3.19
+      },
+      {
+        "step": "build",
+        "returncode": 0,
+        "seconds": 1.024
+      }
+    ],
+    "tests": {
+      "run": 111,
+      "passed": true,
+      "failures": 0,
+      "skipped": 0
+    },
+    "bundle": {
+      "passed": true,
+      "sizes": {
+        "entry_js_gzip": 44745,
+        "all_js": 652642,
+        "all_css": 34393
+      },
+      "limits": {
+        "entry_js_gzip": 51200,
+        "all_js": 1228800,
+        "all_css": 65536
+      },
+      "assets": [
+        {
+          "path": "assets/_plugin-vue_export-helper-CWnn4jaW.js",
+          "bytes": 59787,
+          "gzip_bytes": 23151,
+          "sha256": "08428653e2a5bc0e89d66bbdb6dea3a1ed34c5d821757f2f663b81ec274dc32f",
+          "entry": true
+        },
+        {
+          "path": "assets/ActionWorkbench-BYynHb_S.js",
+          "bytes": 13030,
+          "gzip_bytes": 5333,
+          "sha256": "2fac52fd02bec3eea1254a901b2e9812678ecd6b60f9dfdc62c6b4bd879fd297",
+          "entry": false
+        },
+        {
+          "path": "assets/ActionWorkbench-eAt5jhuk.css",
+          "bytes": 1337,
+          "gzip_bytes": 480,
+          "sha256": "24bc11074a577ee81b77f2aa6e7f4a2fededf785d7b525291c1e64805b6e23ce",
+          "entry": false
+        },
+        {
+          "path": "assets/ApprovalInbox-j3xExHip.js",
+          "bytes": 17608,
+          "gzip_bytes": 6736,
+          "sha256": "1c98728e69acc1d6e51db28605bebd79cae9434a2c8d5b3acef41dcfebe88d43",
+          "entry": false
+        },
+        {
+          "path": "assets/ApprovalInbox-oUOHXYjL.css",
+          "bytes": 2508,
+          "gzip_bytes": 723,
+          "sha256": "541e2229d33f9ddbce21fcfd2f6aef013bcae03d1cf88180d78c07cbf2052a55",
+          "entry": false
+        },
+        {
+          "path": "assets/CopyValue-9TES6jkk.css",
+          "bytes": 151,
+          "gzip_bytes": 132,
+          "sha256": "13cf772c663d293a1a364a672ab6441a6499e8917d54e8594d2c3524e3b011c2",
+          "entry": true
+        },
+        {
+          "path": "assets/CopyValue-BVMsopla.js",
+          "bytes": 20974,
+          "gzip_bytes": 8070,
+          "sha256": "9fc7270060837ae5e3565871ee1ca56ec47415539b312815e062a43a97f8ee5a",
+          "entry": true
+        },
+        {
+          "path": "assets/index-B7oQQWpW.js",
+          "bytes": 35049,
+          "gzip_bytes": 13524,
+          "sha256": "635613b73f65b4793b0f208c3901a015e3cb657a9dfce9c640799a3677b53571",
+          "entry": true
+        },
+        {
+          "path": "assets/index-BQtY1avt.css",
+          "bytes": 22458,
+          "gzip_bytes": 5496,
+          "sha256": "a145f1c7dc87725f7b0c16dfa400916478a3587ef2ee745a025692b4dc51a2c8",
+          "entry": true
+        },
+        {
+          "path": "assets/RuntimeHealth-Bq_qxYDk.css",
+          "bytes": 1171,
+          "gzip_bytes": 439,
+          "sha256": "2c953997d70a3b093cbac41ae44497378831205ec6ee37e6f4997cfe09965b54",
+          "entry": false
+        },
+        {
+          "path": "assets/RuntimeHealth-BwjNyawQ.js",
+          "bytes": 5636,
+          "gzip_bytes": 2566,
+          "sha256": "b5b39004b1af6c151bb78c2064449517c3b6e9bffd26b73e961b4438d74f451a",
+          "entry": false
+        },
+        {
+          "path": "assets/SecurityEvents-DB1x439K.css",
+          "bytes": 1012,
+          "gzip_bytes": 431,
+          "sha256": "f4d6b61ba5df41defdf6386719350373ac000ccdfa11b413ea20c42f70b804c5",
+          "entry": false
+        },
+        {
+          "path": "assets/SecurityEvents-DsscMj7M.js",
+          "bytes": 10735,
+          "gzip_bytes": 4663,
+          "sha256": "a4a37129fdfc82458d38000062499cb29b013db7c16cc244ecbf7dd5bfb9ea2a",
+          "entry": false
+        },
+        {
+          "path": "assets/stringify-C_zw_G6z.js",
+          "bytes": 1541,
+          "gzip_bytes": 718,
+          "sha256": "f3c2363da3556e5b3ef343dcac26a8c3c68abe144898261020ef2172f08ec269",
+          "entry": false
+        },
+        {
+          "path": "assets/TraceDetail-BGdvs4sQ.js",
+          "bytes": 484654,
+          "gzip_bytes": 162228,
+          "sha256": "6cf43f6d1c0285fb6b01099cbc5955bb40b2c475362e9666109bf8539d5d8082",
+          "entry": false
+        },
+        {
+          "path": "assets/TraceDetail-kcVhPAtX.css",
+          "bytes": 4792,
+          "gzip_bytes": 1249,
+          "sha256": "5469cfd1f825c23615a11d47e87d1cb8b53a7785dcf0c1e83d0ad2a3b1f81c7b",
+          "entry": false
+        },
+        {
+          "path": "assets/TrajectoryDemo-BAGbkcnx.css",
+          "bytes": 964,
+          "gzip_bytes": 391,
+          "sha256": "0eaf8d5dd87422f581464b15d1a602fbd50555def4ba3e5761056fba0eda7af5",
+          "entry": false
+        },
+        {
+          "path": "assets/TrajectoryDemo-BAOWA4w8.js",
+          "bytes": 3628,
+          "gzip_bytes": 1895,
+          "sha256": "d85535d4250b4bf678ee8fc1229e796cba3d558012252b069216cf7dc18063c4",
+          "entry": false
+        }
+      ]
+    }
+  },
+  "total": 509,
+  "migration": {
+    "current": 5,
+    "legacy_sql_unchanged": true,
+    "verified": "schema 2/3/4 to 5, repeat migration, readiness rejects missing 5, consumed claim timestamp retained"
+  },
+  "sdk_http": {
+    "status": "passed",
+    "business_calls": 1,
+    "action_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "execution_state": "completed",
+    "events": [
+      {
+        "trace_id": "12223342564e955f1127b8c3d6d1c718",
+        "span_id": "45a215f0cfeff371",
+        "started_ns": "1794474227323428000",
+        "ended_ns": "1794474227409424500",
+        "outcome": "awaiting_approval",
+        "effect": "require_approval"
+      },
+      {
+        "trace_id": "fdb443286a58c12f6d5df1e0134c9086",
+        "span_id": "184b157312fe1854",
+        "started_ns": "1794474227502537800",
+        "ended_ns": "1794474227544521900",
+        "outcome": "completed",
+        "effect": "require_approval"
+      }
+    ],
+    "provider_requests": 0
+  },
+  "installed_collector": {
+    "status": "passed",
+    "isolated_installed_import": true,
+    "openapi_matches": true,
+    "migration5": true,
+    "sha256": "ffd7f54b4da884e5ed2d8ceb1abd7e3e1d5aebdec97865412a18d2354ea2a153"
+  },
+  "browser": {
+    "url": "http://127.0.0.1:5231/#/actions",
+    "mode": "Vite development UI with real HTTP/PostgreSQL synthetic schema",
+    "verified": [
+      "Reviewer connection",
+      "23 records and exact action outside first page",
+      "Claimed unknown action timeline and missing evidence guidance",
+      "Explicit acknowledgement and append; stored author/time/revision; execution state stays claimed",
+      "Return to filtered list",
+      "Trace token refused with actionable feedback",
+      "Reconnect reviewer and zero-result recovery guidance"
+    ],
+    "narrow": {
+      "viewport_width": 390,
+      "document_width": 375
+    },
+    "screenshot": "artifacts/spec051/workbench.jpg"
+  },
+  "scope": {
+    "history_limit": 100,
+    "evidence_limit": 100,
+    "workspace": "reviewed execution actions only",
+    "identity": "configured static reviewer role, not individual user accounts",
+    "evidence": "received host telemetry is not business proof",
+    "manual_verification": "append-only, never authorizes/retries execution",
+    "raw_arguments": "not returned by workbench endpoints",
+    "snapshot": "read-consistent current records; manual refresh needed",
+    "remote_push": false,
+    "provider_requests": 0
+  },
+  "retained_failures": [
+    "Initial synthetic SQL fixture omitted required schema URL columns",
+    "Legacy migration fixtures retained new evidence index when simulating old schema",
+    "New default FastAPI 422 schemas required explicit existing error declarations for additive OpenAPI compatibility",
+    "First wheel build sandbox temp access failed; project temp and isolated installed package subsequently verified"
+  ],
+  "provenance": "Full run fingerprint applies to source before this archival documentation. No runtime code changes during or after the successful run."
+}

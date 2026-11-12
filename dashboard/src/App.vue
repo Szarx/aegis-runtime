@@ -13,6 +13,8 @@ import { applyQueryDraft, queryDraft, queryHash, queryLink, readQueryLocation } 
 import { lazyView } from './lazyView'
 import { readReviewLocation } from './approvalLocation'
 import { signalLabels } from './trajectory'
+const ActionWorkbench = lazyView(() => import('./views/ActionWorkbench.vue'))
+const isWorkbench = computed(() => route.value.split('?')[0] === '#/actions')
 const ApprovalInbox = lazyView(() => import('./views/ApprovalInbox.vue'))
 const TraceDetail = lazyView(() => import('./views/TraceDetail.vue'))
 const SecurityEvents = lazyView(() => import('./views/SecurityEvents.vue'))
@@ -34,7 +36,7 @@ const isHealth = computed(() => route.value === '#/health')
 const isReviewed = computed(() => route.value.split('?')[0] === '#/reviewed-actions')
 const reviewLocation = computed(() => isReviewed.value ? readReviewLocation(route.value) : null)
 const isDemo = computed(() => ['#/demo', '#/demo/execution', '#/demo/approval'].includes(route.value))
-const isApproval = computed(() => route.value === '#/approvals' || isReviewed.value)
+const isApproval = computed(() => route.value === '#/approvals' || isReviewed.value || isWorkbench.value)
 const isList = computed(() => route.value.split('?')[0] === '#/traces' || route.value === '#' || !route.value)
 const queryLocation = computed(() => readQueryLocation(route.value === '#' ? '#/traces' : route.value))
 const invalidQuery = computed(() => (isList.value || isSecurity.value) && !queryLocation.value)
@@ -134,17 +136,19 @@ onBeforeUnmount(() => { window.removeEventListener('hashchange', onRoute); disco
         <a href="#/security-events" title="安全事件" :aria-current="isSecurity ? 'page' : undefined" :class="['nav-item', { active: isSecurity }]"><Icon name="shield" /><span>安全事件</span></a>
         <a href="#/health" title="运行与采集健康" :aria-current="isHealth ? 'page' : undefined" :class="['nav-item', { active: isHealth }]"><Icon name="activity" /><span>运行与采集健康</span></a>
         <span class="nav-label nav-section">人工审核</span>
+        <a href="#/actions" :class="['nav-item', {active:isWorkbench}]" :aria-current="isWorkbench?'page':undefined"><Icon name="check" /><span>动作与处置</span></a>
         <a href="#/reviewed-actions" title="执行审批" :aria-current="isReviewed ? 'page' : undefined" :class="['nav-item', { active: isReviewed }]"><Icon name="check" /><span>执行审批</span></a>
-        <a href="#/approvals" title="审批准备" :aria-current="isApproval && !isReviewed ? 'page' : undefined" :class="['nav-item', { active: isApproval && !isReviewed }]"><Icon name="clock" /><span>审批准备</span></a>
+        <a href="#/approvals" title="审批准备" :aria-current="isApproval && !isReviewed && !isWorkbench ? 'page' : undefined" :class="['nav-item', { active: isApproval && !isReviewed && !isWorkbench }]"><Icon name="clock" /><span>审批准备</span></a>
       </nav>
       <div class="sidebar-note"><span class="environment-label"><span class="tiny-dot" />本地工作区</span><span class="version">v0.1 · 开发预览</span></div>
       <div class="sidebar-footer"><span class="tiny-dot" :class="{ online: connected }" />{{ connected ? 'Trace 会话已连接' : 'Trace 未连接' }}</div>
     </aside>
     <div class="workspace">
-      <header class="topbar"><div class="breadcrumb">工作台 <span>/</span> <strong>{{ isDemo ? '合成轨迹演示' : isHealth ? '运行与采集健康' : isSecurity ? '安全事件' : isReviewed ? '执行审批' : isApproval ? '审批准备' : '执行追踪' }}</strong><span v-if="traceId">/ 详情</span></div><div class="topbar-actions"><div class="density-switch" role="group" aria-label="显示密度"><button type="button" :aria-pressed="density === 'standard'" @click="density = 'standard'">标准</button><button type="button" :aria-pressed="density === 'compact'" @click="density = 'compact'">紧凑</button></div><span v-if="isDemo" class="connection-indicator">离线示例</span><div v-else-if="!isApproval" class="connection-indicator"><span class="tiny-dot" :class="{ online: connected }" /><span>{{ connected ? '会话已连接' : '未连接 Collector' }}</span><button v-if="connected" class="text-button" @click="disconnect">断开</button></div></div></header>
+      <header class="topbar"><div class="breadcrumb">工作台 <span>/</span> <strong>{{ isWorkbench ? '动作与异常处置' : isDemo ? '合成轨迹演示' : isHealth ? '运行与采集健康' : isSecurity ? '安全事件' : isReviewed ? '执行审批' : isApproval ? '审批准备' : '执行追踪' }}</strong><span v-if="traceId">/ 详情</span></div><div class="topbar-actions"><div class="density-switch" role="group" aria-label="显示密度"><button type="button" :aria-pressed="density === 'standard'" @click="density = 'standard'">标准</button><button type="button" :aria-pressed="density === 'compact'" @click="density = 'compact'">紧凑</button></div><span v-if="isDemo" class="connection-indicator">离线示例</span><div v-else-if="!isApproval" class="connection-indicator"><span class="tiny-dot" :class="{ online: connected }" /><span>{{ connected ? '会话已连接' : '未连接 Collector' }}</span><button v-if="connected" class="text-button" @click="disconnect">断开</button></div></div></header>
       <main id="main-content" tabindex="-1">
         <TrajectoryDemo v-if="isDemo" :hash="route" />
         <section v-else-if="isReviewed && !reviewLocation" class="panel detail-state"><h1>审批地址无效</h1><a class="back-link" href="#/reviewed-actions">打开执行审批</a></section>
+        <ActionWorkbench v-else-if="isWorkbench" />
         <ApprovalInbox v-else-if="isApproval" :key="route" :reviewed="isReviewed" :action-id="reviewLocation?.actionId" :return-to="reviewLocation?.returnTo" />
         <section v-else-if="invalidQuery" class="panel detail-state"><h1>查询地址无效</h1><p>请从列表重新选择筛选条件。</p><a class="back-link" :href="isSecurity ? '#/security-events' : '#/traces'">清空地址条件</a></section>
         <SecurityEvents v-else-if="isSecurity && connected" :token="token" :hash="route" :page-url="pageUrl" @navigate="navigateQuery" />

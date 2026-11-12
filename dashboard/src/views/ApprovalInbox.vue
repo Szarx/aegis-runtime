@@ -69,6 +69,7 @@ onBeforeUnmount(disconnect)
         <div><dt>有效期 · 本地时间</dt><dd>{{ new Date(item.created_at).toLocaleString() }} → {{ new Date(item.expires_at).toLocaleString() }}</dd></div>
         <div><dt>Action ID</dt><dd><CopyValue :value="item.action_id" label="Action ID" /></dd></div>
         <div v-if="item.reviewer"><dt>决定记录</dt><dd>{{ item.reviewer }} · {{ new Date(item.decided_at!).toLocaleString() }}</dd></div>
+        <div v-if="isReviewed(item)"><dt>异常核验与处置</dt><dd><a :href="'#/actions?action_id='+item.action_id">查看动作证据与处置历史 ↗</a></dd></div>
         <div><dt>关联治理事件</dt><dd><a :href="queryHash('security-events',{...emptySecurityFilters(),action_id:item.action_id},0)">按 Action 查询事件 ↗</a></dd></div>
         <div v-if="item.trace_id"><dt>关联追踪</dt><dd><a :href="'#/traces/' + item.trace_id">查看 Trace ↗</a></dd></div>
       </dl>

@@ -114,6 +114,9 @@ def install_routes(app, store, reviewer, executor="local-executor"):
         except StorageError:
             return json_error(503, "storage unavailable")
 
+    from .workbench import install_routes as install_workbench
+    install_workbench(app, store, reviewer, body)
+
     from .reviewed import install_routes as install_reviewed
     install_reviewed(app, store, reviewer, executor, body, errors)
 

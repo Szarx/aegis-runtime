@@ -33,6 +33,8 @@
 
 ## 治理、审批与图恢复
 
+051 已验证：[动作生命周期与异常处置工作台](051-action-workbench/spec.md)，[验收进度](051-action-workbench/tasks.md)。
+
 | 编号 | 历史范围 | 记录 |
 | --- | --- | --- |
 | 009 | 进程内工具权限控制 | [需求](009-runtime-policy/spec.md) · [方案](009-runtime-policy/plan.md) · [验收](009-runtime-policy/tasks.md) |

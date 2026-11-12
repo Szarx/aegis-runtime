@@ -50,6 +50,9 @@ class SecurityProtocol(unittest.TestCase):
 
     def test_ac2001_openapi_additive_and_matches_new_snapshot(self):
         current=create_app(None).openapi()
+        self.assertEqual(current,json.loads((ROOT/'specs/051-action-workbench/contracts/openapi.json').read_text(encoding='utf-8')))
+        for path in list(current['paths']):
+            if path.startswith('/api/v1/reviewed-actions/workbench'):current['paths'].pop(path)
         self.assertEqual(current,json.loads((ROOT/'specs/049-runtime-health/contracts/openapi.json').read_text(encoding='utf-8')))
         current['paths'].pop('/v1/health')
         current['paths'].pop('/api/v1/health')

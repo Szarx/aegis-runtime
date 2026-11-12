@@ -31,3 +31,5 @@
 设计草案：[接入方向](design/integrations.md)、[数据模型](design/data-model.md)、[初始 MVP 验收目标](design/mvp.md)。草案与历史设计不覆盖当前能力表。
 
 历史 ADR：[基础架构](adr/0001-foundation.md)、[Spec 驱动](adr/0002-spec-driven-delivery.md)、[Runtime 授权](adr/0003-runtime-authorization.md)、[审批准备](adr/0004-approval-preparation.md)、[同步恢复](adr/0005-reviewed-execution.md)、[异步恢复](adr/0006-async-reviewed-execution.md)、[单根图审批](adr/0007-langgraph-reviewed.md)、[持久图](adr/0008-durable-graph.md)、[异步图](adr/0009-async-graph.md)。
+
+- [动作与异常处置](action-workbench.md)：检索动作、核对跨 Trace 证据并追加独立业务核验。

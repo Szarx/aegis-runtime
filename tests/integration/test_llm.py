@@ -61,7 +61,7 @@ class LLMPostgres(unittest.TestCase):
             list(pool.map(lambda _: self.store.migrate(), range(3)))
         with self.store.connection() as connection:
             versions = connection.execute(sql.SQL('SELECT version FROM {}.schema_version ORDER BY version').format(sql.Identifier(self.schema))).fetchall()
-            self.assertEqual([row['version'] for row in versions], [1, 2, 3, 4])
+            self.assertEqual([row['version'] for row in versions], [1, 2, 3, 4, 5])
             connection.execute(sql.SQL('INSERT INTO {}.schema_version VALUES (99)').format(sql.Identifier(self.schema)))
         with self.assertRaises(StorageError): self.store.migrate()
         self.assertEqual(self.store.list_traces()['total'], 1)

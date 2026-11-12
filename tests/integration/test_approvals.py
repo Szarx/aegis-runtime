@@ -69,9 +69,11 @@ class ApprovalPostgres(unittest.TestCase):
     def test_ac1003_schema2_upgrade_preserves_spans_and_rebuild_preserves_approvals(self):
         self.store.insert(decode(request_for().SerializeToString())[0])
         with self.store.connection() as connection:
+            connection.execute(sql.SQL('DROP INDEX {}.spans_action_evidence_idx').format(sql.Identifier(self.schema)))
+            connection.execute(sql.SQL('DROP TABLE {}.action_reconciliations').format(sql.Identifier(self.schema)))
             connection.execute(sql.SQL("DROP TABLE {}.reviewed_actions").format(sql.Identifier(self.schema)))
             connection.execute(sql.SQL("DROP TABLE {}.approvals").format(sql.Identifier(self.schema)))
-            connection.execute(sql.SQL("DELETE FROM {}.schema_version WHERE version IN (3,4)").format(sql.Identifier(self.schema)))
+            connection.execute(sql.SQL("DELETE FROM {}.schema_version WHERE version IN (3,4,5)").format(sql.Identifier(self.schema)))
         self.store.migrate()
         first = self.store.create_approval(payload())
         reconstructed = PostgresSpanStore(DATABASE, self.schema)

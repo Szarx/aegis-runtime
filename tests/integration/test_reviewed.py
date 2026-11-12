@@ -94,8 +94,10 @@ class ReviewedPostgres(unittest.TestCase):
     def test_ac1103_schema3_upgrade_preserves_legacy_and_rebuild_preserves_claim(self):
         self.store.create_approval(legacy_payload())
         with self.store.connection() as connection:
+            connection.execute(sql.SQL('DROP INDEX {}.spans_action_evidence_idx').format(sql.Identifier(self.schema)))
+            connection.execute(sql.SQL('DROP TABLE {}.action_reconciliations').format(sql.Identifier(self.schema)))
             connection.execute(sql.SQL('DROP TABLE {}.reviewed_actions').format(sql.Identifier(self.schema)))
-            connection.execute(sql.SQL('DELETE FROM {}.schema_version WHERE version=4').format(sql.Identifier(self.schema)))
+            connection.execute(sql.SQL('DELETE FROM {}.schema_version WHERE version IN (4,5)').format(sql.Identifier(self.schema)))
         self.store.migrate();self.store.migrate();self.store.ping()
         self.assertEqual(self.store.list_approvals()['total'],1)
         data=payload('2'*32);self.store.create_reviewed(data);self.approve(data)

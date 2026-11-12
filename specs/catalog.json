@@ -450,6 +450,15 @@
       "disposition": "public",
       "status": "verified",
       "review": "原创契约/方案和有限合成验收摘要；原始本机证据不发布"
+    },
+    {
+      "number": "051",
+      "path": "specs/051-action-workbench",
+      "title": "SPEC-051 · 动作生命周期与异常处置工作台",
+      "group": "治理、审批与图恢复",
+      "disposition": "public",
+      "status": "verified",
+      "review": "原创契约/方案与有限合成验收；不发布原始业务核验依据"
     }
   ]
 }

@@ -24,7 +24,7 @@ def main():
     if args.command == "migrate" or args.migrate:
         store.migrate()
     if args.command == "migrate":
-        print("Aegis schema version 4 is ready")
+        print("Aegis schema version 5 is ready")
         return
     import uvicorn
     uvicorn.run(create_app(store, api_token=os.environ.get("AEGIS_API_TOKEN") or None,

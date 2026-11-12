@@ -21,7 +21,7 @@ flowchart LR
 | sdk/python | Span、上下文、JSONL/OTLP、有界导出、模型/图显式 Adapter、心跳 | 不反向依赖 Runtime；模型/框架为可选依赖 |
 | policy-engine | 本地纯求值、策略检查/解释/比较 | 不访问数据库或执行工具 |
 | runtime | 宿主身份、受控工具、配置与生命周期、审批 prepare/resume、受约束图恢复 | 工具仍在宿主进程；不提供沙箱或终端用户身份 |
-| collector | 校验、存储、查询、审批与可选健康快照 | 模块化单体；数据库迁移 1–4；健康仅进程内 |
+| collector | 校验、存储、查询、审批与可选健康快照 | 模块化单体；数据库迁移 1–5；健康仅进程内 |
 | dashboard | 轨迹、事件、审核、策略工作台与健康阅读 | 只调用 API；不执行工具；凭证仅页面内存 |
 | examples / tests | 合成业务配方、契约与跨模块验证 | 不需要真实模型凭证；真实 Provider 验收范围单列 |
 
@@ -41,7 +41,7 @@ LangGraph 审批驱动仅覆盖约定单根中断。SQLite checkpoint 支持本�
 
 ## 协议与安全边界
 
-当前 API 快照为 [049 OpenAPI](specs/049-runtime-health/contracts/openapi.json)。旧 snapshots 保留兼容历史。OTLP 映射、应用配置与审批协议分别有版本；图状态不等于服务端动作授权。
+当前 API 快照为 [051 OpenAPI](specs/051-action-workbench/contracts/openapi.json)。旧 snapshots 保留兼容历史。OTLP 映射、应用配置与审批协议分别有版本；图状态不等于服务端动作授权。
 
 默认遥测不含输入/输出/异常正文；执行审批会显式保存完整参数。应用上报身份和治理事件不是可信审计证据。静态 token 只分粗粒度角色，无租户隔离、用户 SSO/RBAC、防篡改存储或生产数据生命周期管理。详细支持与缺口见 [能力边界](docs/capabilities.md)。
 

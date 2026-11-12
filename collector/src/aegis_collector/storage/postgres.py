@@ -14,13 +14,14 @@ from psycopg.types.json import Jsonb
 from ..ingestion.otlp import SpanRecord
 from .approvals import ApprovalStore
 from .reviewed import ReviewedActionStore
+from .workbench import ActionWorkbenchStore
 
 
 class StorageError(RuntimeError):
     pass
 
 
-class PostgresSpanStore(ApprovalStore, ReviewedActionStore):
+class PostgresSpanStore(ApprovalStore, ReviewedActionStore, ActionWorkbenchStore):
     def __init__(self, database_url: str, schema: str = "aegis"):
         if not re.fullmatch(r"[a-z][a-z0-9_]{0,62}", schema):
             raise ValueError("invalid database schema name")
@@ -51,7 +52,7 @@ class PostgresSpanStore(ApprovalStore, ReviewedActionStore):
             connection.execute(sql.SQL(script).format(schema=sql.Identifier(self.schema)))
             versions = connection.execute(sql.SQL("SELECT version FROM {}").format(version_table)).fetchall()
             present = {row["version"] for row in versions}
-            if not present <= {1, 2, 3, 4} or (present and present != set(range(1, max(present) + 1))):
+            if not present <= {1, 2, 3, 4, 5} or (present and present != set(range(1, max(present) + 1))):
                 raise StorageError("unsupported schema version")
             connection.execute(sql.SQL("INSERT INTO {} (version) VALUES (1) ON CONFLICT DO NOTHING").format(version_table))
             if 2 not in present:
@@ -67,13 +68,19 @@ class PostgresSpanStore(ApprovalStore, ReviewedActionStore):
                 connection.execute(sql.SQL(upgrade).format(schema=sql.Identifier(self.schema)))
                 connection.execute(sql.SQL("INSERT INTO {} (version) VALUES (4)").format(version_table))
 
+            if 5 not in present:
+                upgrade = files("aegis_collector.storage").joinpath("migrations/005_action_reconciliations.sql").read_text(encoding="utf-8")
+                connection.execute(sql.SQL(upgrade).format(schema=sql.Identifier(self.schema)))
+                connection.execute(sql.SQL("INSERT INTO {} (version) VALUES (5)").format(version_table))
+
     def ping(self) -> None:
         with self.connection(readonly=True) as connection:
             connection.execute(sql.SQL("SELECT 1 FROM {} LIMIT 1").format(self._table))
             versions = connection.execute(sql.SQL("SELECT version FROM {}.schema_version").format(sql.Identifier(self.schema))).fetchall()
             connection.execute(sql.SQL("SELECT 1 FROM {} LIMIT 1").format(self._approvals))
             connection.execute(sql.SQL("SELECT 1 FROM {} LIMIT 1").format(self._reviewed))
-            if {row["version"] for row in versions} != {1, 2, 3, 4}:
+            connection.execute(sql.SQL("SELECT 1 FROM {} LIMIT 1").format(self._reconciliations))
+            if {row["version"] for row in versions} != {1, 2, 3, 4, 5}:
                 raise StorageError("database schema migration is required")
 
     def insert(self, records: Sequence[SpanRecord]) -> int:

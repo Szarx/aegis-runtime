@@ -108,3 +108,5 @@ SPEC-009 的 aegis_runtime.Runtime 是独立组件，通过宿主绑定身份和
 受控尝试使用 aegis.governance.v1 / execute_tool / INTERNAL，本地 JSONL v4，记录 action ID、决策、固定原因、subject、规则/版本与 outcome；不保存工具参数、结果或异常正文。拒绝 outcome=denied 不表示工具执行过；allow 与工具异常分别记录。公共 aegis.governance.governed_tool_span 是 Runtime 使用的遥测上下文，本身不执行授权，不能替代 Runtime。Collector 需要配套升级，迁移仍为 {1,2}。详情见 [Runtime](../../runtime/README.md)、[示例](../../examples/runtime-policy/README.md) 与 [009](../../specs/009-runtime-policy/spec.md)。当前 SDK 59 方法通过。
 
 SPEC-045：可选治理v2记录require_approval的request/execute阶段，JSONL为span.v5，旧映射保持。该遥测不执行或授权工具，详见[策略审批](../../docs/policy-approval.md)。
+
+- [可选持久采集与恢复](../../docs/durable-delivery.md)：落盘、重启续传、失败分类与健康诊断。

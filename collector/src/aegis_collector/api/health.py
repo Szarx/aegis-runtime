@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from threading import Lock
 from time import monotonic
 from typing import Annotated
+from typing import Literal
 
 from fastapi import Request
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -23,6 +24,26 @@ class Diagnostics(BaseModel):
     instrumentation_failures: Count
 
 
+class Delivery(BaseModel):
+    model_config = ConfigDict(extra='forbid',strict=True)
+    mode: Literal['durable']
+    pending: Count
+    pending_bytes: Count
+    capacity: Annotated[int,Field(ge=1,le=100000)]
+    max_bytes: Annotated[int,Field(ge=65536,le=1073741824)]
+    recovered: Count
+    write_failures: Count
+    paused: bool
+    last_error: Literal['none','network','authentication','protocol','rejected','capacity','storage','corrupt']
+    retry_after_ms: Annotated[int,Field(ge=0,le=30000)]
+
+    @model_validator(mode='after')
+    def bounded(self):
+        if self.pending>self.capacity or self.pending_bytes>self.max_bytes:
+            raise ValueError('invalid queue capacity')
+        return self
+
+
 class HealthReport(BaseModel):
     model_config = ConfigDict(extra='forbid', strict=True)
     instance_id: Identifier
@@ -33,6 +54,7 @@ class HealthReport(BaseModel):
     activity_truncated: bool
     diagnostics: Diagnostics
     health_failures: Count
+    delivery: Delivery | None = None
 
     @model_validator(mode='after')
     def consistent(self):
@@ -43,6 +65,8 @@ class HealthReport(BaseModel):
                 or len(self.active_traces) > self.active_spans
                 or d.accepted_spans != d.exported_spans + d.failed_spans + d.pending_spans):
             raise ValueError('Inconsistent health snapshot')
+        if self.delivery and self.delivery.pending!=d.pending_spans:
+            raise ValueError('Inconsistent durable snapshot')
         return self
 
 

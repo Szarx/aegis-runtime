@@ -1,0 +1,329 @@
+{
+  "spec": "SPEC-052",
+  "status": "passed",
+  "verified_on": "2026-11-13",
+  "snapshot": {
+    "schema_version": "aegis.snapshot-check.v1",
+    "status": "passed",
+    "steps": [
+      {
+        "stage": "dependencies",
+        "status": "passed",
+        "returncode": 0
+      },
+      {
+        "stage": "repository",
+        "status": "passed",
+        "returncode": 0
+      },
+      {
+        "stage": "python",
+        "status": "passed",
+        "returncode": 0
+      },
+      {
+        "stage": "dashboard",
+        "status": "passed",
+        "returncode": 0
+      },
+      {
+        "stage": "source",
+        "status": "passed"
+      }
+    ],
+    "scope": "Local working-tree candidate bytes; no Git history, remote CI or publication approval.",
+    "before": {
+      "files": 678,
+      "sha256": "7411cc3672e7cb8e92c9ee9afc3f301b320e12bf5844ef50779c54e5e1a40195"
+    },
+    "python_tests": 406,
+    "frontend_tests": 112,
+    "after": {
+      "files": 678,
+      "sha256": "7411cc3672e7cb8e92c9ee9afc3f301b320e12bf5844ef50779c54e5e1a40195"
+    }
+  },
+  "python": {
+    "run": 406,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "postgres": true,
+    "passed": true,
+    "suites": [
+      {
+        "suite": "sdk/python/tests",
+        "run": 67,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": true
+      },
+      {
+        "suite": "policy-engine/tests",
+        "run": 24,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": true
+      },
+      {
+        "suite": "runtime/tests",
+        "run": 126,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": true
+      },
+      {
+        "suite": "collector/tests",
+        "run": 37,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": true
+      },
+      {
+        "suite": "tests/contract",
+        "run": 85,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": true
+      },
+      {
+        "suite": "tests/integration",
+        "run": 67,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": true
+      }
+    ]
+  },
+  "frontend": {
+    "status": "passed",
+    "steps": [
+      {
+        "step": "tests",
+        "returncode": 0,
+        "seconds": 4.837
+      },
+      {
+        "step": "types",
+        "returncode": 0,
+        "seconds": 4.107
+      },
+      {
+        "step": "build",
+        "returncode": 0,
+        "seconds": 1.22
+      }
+    ],
+    "tests": {
+      "run": 112,
+      "passed": true,
+      "failures": 0,
+      "skipped": 0
+    },
+    "bundle": {
+      "passed": true,
+      "sizes": {
+        "entry_js_gzip": 44748,
+        "all_js": 654805,
+        "all_css": 34552
+      },
+      "limits": {
+        "entry_js_gzip": 51200,
+        "all_js": 1228800,
+        "all_css": 65536
+      },
+      "assets": [
+        {
+          "path": "assets/_plugin-vue_export-helper-CWnn4jaW.js",
+          "bytes": 59787,
+          "gzip_bytes": 23151,
+          "sha256": "08428653e2a5bc0e89d66bbdb6dea3a1ed34c5d821757f2f663b81ec274dc32f",
+          "entry": true
+        },
+        {
+          "path": "assets/ActionWorkbench-B4_joTRZ.js",
+          "bytes": 13030,
+          "gzip_bytes": 5335,
+          "sha256": "50c6186bc805d3767a6ea45d9989efe67686a9db5713866c57b4ada49b59d2f3",
+          "entry": false
+        },
+        {
+          "path": "assets/ActionWorkbench-eAt5jhuk.css",
+          "bytes": 1337,
+          "gzip_bytes": 480,
+          "sha256": "24bc11074a577ee81b77f2aa6e7f4a2fededf785d7b525291c1e64805b6e23ce",
+          "entry": false
+        },
+        {
+          "path": "assets/ApprovalInbox-oUOHXYjL.css",
+          "bytes": 2508,
+          "gzip_bytes": 723,
+          "sha256": "541e2229d33f9ddbce21fcfd2f6aef013bcae03d1cf88180d78c07cbf2052a55",
+          "entry": false
+        },
+        {
+          "path": "assets/ApprovalInbox-oXwmWWf4.js",
+          "bytes": 17608,
+          "gzip_bytes": 6738,
+          "sha256": "32c294ac8a8837cc9c80f320129f52b0e6672dcd5e1acd158ab549fe6d67a782",
+          "entry": false
+        },
+        {
+          "path": "assets/CopyValue-9TES6jkk.css",
+          "bytes": 151,
+          "gzip_bytes": 132,
+          "sha256": "13cf772c663d293a1a364a672ab6441a6499e8917d54e8594d2c3524e3b011c2",
+          "entry": true
+        },
+        {
+          "path": "assets/CopyValue-BVMsopla.js",
+          "bytes": 20974,
+          "gzip_bytes": 8070,
+          "sha256": "9fc7270060837ae5e3565871ee1ca56ec47415539b312815e062a43a97f8ee5a",
+          "entry": true
+        },
+        {
+          "path": "assets/index-BQtY1avt.css",
+          "bytes": 22458,
+          "gzip_bytes": 5496,
+          "sha256": "a145f1c7dc87725f7b0c16dfa400916478a3587ef2ee745a025692b4dc51a2c8",
+          "entry": true
+        },
+        {
+          "path": "assets/index-DnfEXHY2.js",
+          "bytes": 35049,
+          "gzip_bytes": 13527,
+          "sha256": "6d186ec09520ffd8c3a73970843e11d876ce4241f243e0157d42a8ce36df7444",
+          "entry": true
+        },
+        {
+          "path": "assets/RuntimeHealth-BGcvzZ22.js",
+          "bytes": 7799,
+          "gzip_bytes": 3609,
+          "sha256": "bee62af5f0fafc60049b216ec618fdebb7cef06ea5eb96ca5d9976f509fe13ec",
+          "entry": false
+        },
+        {
+          "path": "assets/RuntimeHealth-DESkOoPZ.css",
+          "bytes": 1330,
+          "gzip_bytes": 478,
+          "sha256": "825aac653b324fca37495ad02bf94a819236bac4df51cb25452aec20ca1bfc49",
+          "entry": false
+        },
+        {
+          "path": "assets/SecurityEvents-BoZL-dYd.js",
+          "bytes": 10735,
+          "gzip_bytes": 4664,
+          "sha256": "e9675424b404b0f758756837e2912e1bbd47b5a9df0f2abc246b6ce2b16c6de2",
+          "entry": false
+        },
+        {
+          "path": "assets/SecurityEvents-DB1x439K.css",
+          "bytes": 1012,
+          "gzip_bytes": 431,
+          "sha256": "f4d6b61ba5df41defdf6386719350373ac000ccdfa11b413ea20c42f70b804c5",
+          "entry": false
+        },
+        {
+          "path": "assets/stringify-C_zw_G6z.js",
+          "bytes": 1541,
+          "gzip_bytes": 718,
+          "sha256": "f3c2363da3556e5b3ef343dcac26a8c3c68abe144898261020ef2172f08ec269",
+          "entry": false
+        },
+        {
+          "path": "assets/TraceDetail-DddxFT74.js",
+          "bytes": 484654,
+          "gzip_bytes": 162228,
+          "sha256": "739e2469229757449aa79d7b33dc6f0801dd2a5866c143a3bf7af0f47530d420",
+          "entry": false
+        },
+        {
+          "path": "assets/TraceDetail-kcVhPAtX.css",
+          "bytes": 4792,
+          "gzip_bytes": 1249,
+          "sha256": "5469cfd1f825c23615a11d47e87d1cb8b53a7785dcf0c1e83d0ad2a3b1f81c7b",
+          "entry": false
+        },
+        {
+          "path": "assets/TrajectoryDemo-BAGbkcnx.css",
+          "bytes": 964,
+          "gzip_bytes": 391,
+          "sha256": "0eaf8d5dd87422f581464b15d1a602fbd50555def4ba3e5761056fba0eda7af5",
+          "entry": false
+        },
+        {
+          "path": "assets/TrajectoryDemo-DQnQpHyt.js",
+          "bytes": 3628,
+          "gzip_bytes": 1895,
+          "sha256": "8362b42fa3f6579f83b7c9fbf4a88d4163790332748c9605538940f3401f3985",
+          "entry": false
+        }
+      ]
+    }
+  },
+  "total": 518,
+  "installed_sdk": {
+    "status": "passed",
+    "isolated_import": true,
+    "durable_module": true,
+    "persisted": true,
+    "license": true,
+    "notice": true,
+    "sha256": "654c2567050dca7d0f79011464a486af5c6a4f5355a28aea47a1fad3912686d0"
+  },
+  "browser": {
+    "url": "http://127.0.0.1:5232/#/health",
+    "collector": "http://127.0.0.1:8892",
+    "mode": "Vite development UI with real synthetic SDK/HTTP/PostgreSQL",
+    "verified": [
+      "3 pending / 0 exported and network retry guidance",
+      "Collector recovery drains to 0 pending / 3 exported",
+      "Historical export failures retained",
+      "Host exit eventually shows stale last snapshot"
+    ],
+    "narrow": {
+      "viewport_width": 390,
+      "document_width": 375
+    },
+    "screenshots": [
+      "artifacts/spec052/backlog.jpg",
+      "artifacts/spec052/recovered.jpg"
+    ]
+  },
+  "new_methods": {
+    "sdk_faults": 6,
+    "collector_health": 1,
+    "postgres_process_and_lost_ack": 1,
+    "frontend_decode": 1
+  },
+  "behavior": {
+    "storage": "SQLite FULL; bounded logical records/bytes and physical main pages; rollback journal needs extra space",
+    "ownership": "single local process and service/endpoint binding",
+    "confirmation": "delete only after valid complete OTLP response without partial rejection",
+    "recovery": "same service and endpoint, telemetry replay only",
+    "privacy": "no credentials, paths or exception text in health; queue contains exported span contents"
+  },
+  "compatibility": "Default memory mode and seven diagnostics fields retained. Optional health delivery extension requires compatible Collector. SQL migrations and 051 OpenAPI unchanged.",
+  "retained_failures": [
+    "Windows fault injection left a test-owned SQLite connection open; explicitly closed",
+    "Test PostgreSQL initially stopped; started before final tests",
+    "Untyped test Span correctly rejected by Collector; replaced by observe Span with unconditional child cleanup"
+  ],
+  "provenance": "Unified run covered fixed source. On resume the same fingerprint was reproduced using the original .gitignore. Final archive documents and SQLite sidecar ignore rules follow that run.",
+  "limits": [
+    "No zero-loss guarantee for live/uncommitted spans, storage failure or capacity rejection",
+    "Single local process/disk; no shared/network filesystem or fork reuse",
+    "Synchronous disk I/O and one-record transport; no throughput guarantee",
+    "Collector health registry remains process-local last snapshots",
+    "No automatic repair or deletion of rejected/corrupt queues; no business re-execution"
+  ],
+  "remote_push": false,
+  "provider_requests": 0
+}

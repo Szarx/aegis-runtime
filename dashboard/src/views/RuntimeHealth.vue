@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { QueryChannel } from '../api/client'
-import { decodeHealth, heartbeatState, type HealthList } from '../api/health'
+import { decodeHealth, heartbeatState, deliveryHelp, type HealthList } from '../api/health'
 import { traceHash } from '../traceLocation'
 import CopyValue from '../components/CopyValue.vue'
 
@@ -52,6 +52,7 @@ onBeforeUnmount(() => { sequence++; channel.cancel(); clearInterval(refreshTimer
         <div><dt>采集异常次数</dt><dd>{{ row.diagnostics.instrumentation_failures }}</dd></div>
         <div><dt>健康上报失败次数</dt><dd>{{ row.health_failures }}</dd></div>
       </dl>
+      <section v-if="row.delivery" class="delivery-status" aria-label="持久采集诊断"><h3>本机持久队列 · {{row.delivery.paused?'已暂停':'运行中'}}</h3><p>待发送 {{row.delivery.pending}} / {{row.delivery.capacity}} 条 · {{row.delivery.pending_bytes}} / {{row.delivery.max_bytes}} 字节</p><p>本次恢复 {{row.delivery.recovered}} 条 · 写入失败 {{row.delivery.write_failures}} 次<span v-if="row.delivery.retry_after_ms"> · 上报时距重试约 {{Math.ceil(row.delivery.retry_after_ms/1000)}} 秒</span></p><p :class="{warning:row.delivery.last_error!=='none'}">{{deliveryHelp[row.delivery.last_error]}}</p><small>这是上次心跳时的队列快照；仅确认遥测接收，不代表业务动作完成。主库物理大小另有页数上限，临时 journal 仍需空间。</small></section>
       <p v-if="row.activity_truncated" class="warning">活动明细已截断，请结合总数检查。</p>
       <div v-if="row.active_traces.length" class="health-traces"><strong>活动 Trace</strong><a v-for="id in row.active_traces" :key="id" :href="traceHash(id)" class="mono">{{ id }} ↗</a><small>运行中尚未结束的 Span 可能尚未出现在详情。</small></div>
       <p v-else class="muted small">本次快照没有可列出的活动 Trace。</p>
@@ -61,6 +62,7 @@ onBeforeUnmount(() => { sequence++; channel.cancel(); clearInterval(refreshTimer
 </template>
 
 <style scoped>
+.delivery-status{border-top:1px solid var(--border);padding:14px 0;margin-top:12px}.delivery-status small{color:var(--muted)}
 .health-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
 .health-summary{font-size:12px;color:var(--muted);margin:14px 0}
 .health-card{padding:16px;min-width:0}

@@ -28,13 +28,14 @@ class SDK:
         max_queue_size: int,
         max_export_batch_size: int,
         schedule_delay_millis: int,
+        processor=None,
     ):
         self._lock = Lock()
         self._enabled = True
         self._instrumentation_failures = 0
         self.service_name = service_name
         self._health = None
-        self._processor = BoundedSpanProcessor(
+        self._processor = processor if processor is not None else BoundedSpanProcessor(
             exporter, max_queue_size, max_export_batch_size, schedule_delay_millis
         )
         self._provider = TracerProvider(
@@ -68,6 +69,11 @@ class SDK:
         with self._lock:
             result["instrumentation_failures"] = self._instrumentation_failures
         return result
+
+    def delivery_diagnostics(self):
+        if hasattr(self._processor,'delivery_diagnostics'):
+            return self._processor.delivery_diagnostics()
+        return {'mode':'memory'}
 
     def flush(self, timeout_millis: int = 5000) -> bool:
         return self._processor.force_flush(timeout_millis)
@@ -113,6 +119,8 @@ def init(
     max_queue_size: int = 1024,
     max_export_batch_size: int = 64,
     schedule_delay_millis: int = 1000,
+    durable_path: str | Path | None = None,
+    durable_max_bytes: int = 16 * 1024 * 1024,
 ) -> SDK:
     """Configure local tracing once, before starting application work."""
     global _default
@@ -121,6 +129,11 @@ def init(
         raise ValueError("supply only one of exporter, output_path or endpoint")
     if headers is not None and endpoint is None:
         raise ValueError("headers require an OTLP endpoint")
+    if durable_path is not None and endpoint is None:
+        raise ValueError('durable_path requires an explicit OTLP endpoint')
+    for value in (max_queue_size,max_export_batch_size,schedule_delay_millis):
+        if type(value) is not int or value<=0:raise ValueError('invalid queue configuration')
+    if max_export_batch_size>max_queue_size:raise ValueError('batch size cannot exceed queue size')
     with _state_lock:
         if current_sdk() is not None:
             raise RuntimeError("Aegis is already initialized; shut down before reinitializing")
@@ -131,12 +144,18 @@ def init(
             selected = exporter if exporter is not None else JsonlSpanExporter(
                 output_path if output_path is not None else "artifacts/traces.jsonl"
             )
+        processor = None
+        if durable_path is not None:
+            selected.shutdown()
+            from ..exporters.durable import DurableSpanProcessor
+            processor = DurableSpanProcessor(durable_path,endpoint,headers,export_timeout_millis,max_queue_size,durable_max_bytes,service_name)
         _default = SDK(
             service_name,
             selected,
             max_queue_size,
             max_export_batch_size,
             schedule_delay_millis,
+            processor=processor,
         )
         return _default
 

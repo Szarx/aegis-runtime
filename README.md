@@ -103,3 +103,5 @@ LLM 调用另用模型 Wrapper，已有图用 LangGraph Adapter；权限判断�
 开发环境运行 `python scripts/check.py --postgres` 验证 Python / 专用 PostgreSQL；前端依赖安装后运行 `python scripts/check_dashboard.py`。公开检查与最终实际结果见 [SPEC-050](specs/050-public-preview/tasks.md)。测试不需要真实模型凭证。
 
 - [动作与异常处置](docs/action-workbench.md)：检索动作、核对跨 Trace 证据并追加独立业务核验。
+
+- [可选持久采集与恢复](docs/durable-delivery.md)：落盘、重启续传、失败分类与健康诊断。

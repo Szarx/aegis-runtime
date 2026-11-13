@@ -459,6 +459,15 @@
       "disposition": "public",
       "status": "verified",
       "review": "原创契约/方案与有限合成验收；不发布原始业务核验依据"
+    },
+    {
+      "number": "052",
+      "path": "specs/052-durable-delivery",
+      "title": "SPEC-052 · 可靠采集与运行诊断闭环",
+      "group": "观测与适配",
+      "disposition": "public",
+      "status": "verified",
+      "review": "原创设计、源码和合成故障验证摘要；不提交队列或凭证"
     }
   ]
 }

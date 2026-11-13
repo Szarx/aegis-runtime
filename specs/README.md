@@ -91,3 +91,5 @@
 | 041 | 私有开发快照统一验收 | [需求](041-snapshot-check/spec.md) · [方案](041-snapshot-check/plan.md) · [验收](041-snapshot-check/tasks.md) |
 | 046 | 首次私有 GitHub 交付 | [需求](046-private-github/spec.md) · [方案](046-private-github/plan.md) · [验收](046-private-github/tasks.md) |
 | 050 | 公开预览整理与交付 | [需求](050-public-preview/spec.md) · [方案](050-public-preview/plan.md) · [验收](050-public-preview/tasks.md) |
+
+052 已验证：[可靠采集与运行诊断](052-durable-delivery/spec.md)，[验收](052-durable-delivery/tasks.md)。

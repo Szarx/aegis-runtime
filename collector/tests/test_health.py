@@ -12,6 +12,17 @@ def payload(instance='1'):
 
 
 class HealthProtocol(unittest.TestCase):
+    def test_optional_durable_snapshot_is_bounded_consistent_and_excludes_private_paths(self):
+        report=payload()
+        report['delivery']=dict(mode='durable',pending=0,pending_bytes=0,capacity=10,max_bytes=65536,recovered=0,write_failures=0,paused=True,last_error='authentication',retry_after_ms=0)
+        client=TestClient(create_app(None,api_token='synthetic-token'));self.addCleanup(client.close)
+        headers={'Authorization':'Bearer synthetic-token'}
+        self.assertEqual(client.post('/v1/health',json=report,headers=headers).status_code,200)
+        for changes in ({'path':'synthetic-private-path'},{'pending':1},{'capacity':0},{'last_error':'secret'},{'retry_after_ms':30001}):
+            response=client.post('/v1/health',json={**report,'delivery':{**report['delivery'],**changes}},headers=headers)
+            self.assertEqual(response.status_code,400);self.assertNotIn('synthetic-private-path',response.text)
+        self.assertEqual(client.get('/api/v1/health',headers=headers).json()['items'][0]['delivery']['last_error'],'authentication')
+
     def test_strict_body_auth_and_privacy(self):
         client = TestClient(create_app(None, api_token='synthetic-token'))
         self.assertEqual(client.post('/v1/health', json=payload()).status_code, 401)

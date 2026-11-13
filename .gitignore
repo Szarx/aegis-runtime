@@ -25,6 +25,10 @@ coverage/
 *.log
 *.sqlite
 *.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+owner.lock
 *.pem
 *.key
 *.p12

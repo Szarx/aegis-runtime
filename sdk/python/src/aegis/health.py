@@ -41,9 +41,12 @@ class HealthReporter:
         while True:
             closing = self._stop.is_set()
             self._sequence += 1
-            payload = dict(instance_id=self.instance_id, sequence=self._sequence,
-                           service_name=self._sdk.service_name, **self._sdk._processor.activity(),
-                           diagnostics=self._sdk.diagnostics(), health_failures=self._failures)
+            with self._sdk._processor._condition:
+                payload = dict(instance_id=self.instance_id, sequence=self._sequence,
+                               service_name=self._sdk.service_name, **self._sdk._processor.activity(),
+                               diagnostics=self._sdk.diagnostics(), health_failures=self._failures)
+                delivery=self._sdk.delivery_diagnostics()
+                if delivery['mode']=='durable':payload['delivery']=delivery
             headers = {'Content-Type': 'application/json'}
             if self._token:
                 headers['Authorization'] = 'Bearer ' + self._token

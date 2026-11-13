@@ -8,6 +8,12 @@ const report = () => ({ instance_id: '1'.repeat(32), service_name: 'agent', sequ
 const raw = (row: unknown) => JSON.stringify({items: [row], evicted_instances: 0, stale_after_ms: 45000, scope: 'collector_process'})
 
 describe('runtime health', () => {
+  it('reads optional persistent queue snapshots and rejects unsafe or inconsistent counters',()=>{
+    const delivery={mode:'durable',pending:0,pending_bytes:0,capacity:10,max_bytes:65536,recovered:2,write_failures:0,paused:true,last_error:'authentication',retry_after_ms:0}
+    expect(decodeHealth(raw({...report(),delivery})).items[0]?.delivery?.last_error).toBe('authentication')
+    for(const change of [{pending:1},{capacity:0},{max_bytes:1},{retry_after_ms:30001},{last_error:'secret'},{paused:1}])expect(()=>decodeHealth(raw({...report(),delivery:{...delivery,...change}}))).toThrow()
+    expect(decodeHealth(raw(report())).items[0]?.delivery).toBeNull()
+  })
   it('decodes only bounded consistent snapshots and ages a retained snapshot', () => {
     const row = decodeHealth(raw(report())).items[0]!
     expect(heartbeatState(row, 44999)).toBe('心跳正常')

@@ -8,7 +8,7 @@ python -m unittest discover -s collector/tests -v
 python -m unittest tests.integration.test_collector tests.integration.test_llm tests.integration.test_graph_stream -v
 ```
 
-最后一条需设置 AEGIS_TEST_DATABASE_URL 指向专用真实 PostgreSQL。未设置会跳过；测试创建并删除独立随机 schema，不使用应用 schema。Windows 上可将 TEMP / TMP 指向仓库忽略的 tmp。
+最后一条需设置 AEGIS_TEST_DATABASE_URL 指向专用真实 PostgreSQL。未设置会跳过；测试创建并删除独立随机 schema。SPEC-053 的恢复测试还要求该账户能创建及删除测试自行命名的独立数据库。Windows 上可将 TEMP / TMP 指向仓库忽略的 tmp。
 
 SPEC-004 已通过 SDK 32、Collector 协议 10、真实 PostgreSQL 10，共 52 个 Python 方法；包括官方 SDK JSON/SSE 解析、流关闭/取消/错误、上下文、隐私、用量和 schema1→2 数据保留。测试计数按方法，不把子场景或人工操作重复计数。
 

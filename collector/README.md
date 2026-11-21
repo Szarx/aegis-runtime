@@ -1,6 +1,6 @@
 # Aegis Collector / Server
 
-当前公开预览包含Trace/治理/审批/健康 API、SQL 迁移 1–4。完整范围以[当前能力](../docs/capabilities.md)为准；下列按 SPEC 编号保留的计数和阶段说明是历史记录。授权为 [Apache-2.0](LICENSE)。
+当前源码包含 Trace、治理、审批、运行健康、数据维护查询和 SQL 迁移 1–6。完整范围见[当前能力](../docs/capabilities.md)。按 SPEC 编号保留的计数和阶段说明适用于对应历史版本。授权为 [Apache-2.0](LICENSE)。
 已实现 [SPEC-002](../specs/002-collector/spec.md)：单个 FastAPI 服务接收原生 Aegis 与 SPEC-004 LLM Span，持久化到 PostgreSQL，并提供 Trace 查询。实际验收见 [任务记录](../specs/002-collector/tasks.md)。
 
 ## 安装与运行
@@ -29,18 +29,19 @@ python -m aegis_collector serve --host 127.0.0.1 --port 8000
 - `GET /api/v1/traces`：分页和 Agent / Service / 状态 / 时间筛选。
 - `GET /api/v1/traces/{trace_id}`：完整关联 Span、汇总及缺失父节点。
 - `GET /health/live`、`GET /health/ready`：进程与数据库/schema 状态。
-- `/docs`、`/openapi.json`：运行时接口文档；完整冻结副本见 [SPEC-020 OpenAPI](../specs/020-security-events/contracts/openapi.json)，011等保留为历史。
+- `/docs`、`/openapi.json` 提供运行时接口文档。源码对应 [SPEC-053 OpenAPI](../specs/053-data-lifecycle/contracts/openapi.json)。
+- `GET /api/v1/maintenance` 使用 Trace 查询权限，显示迁移、存储和最近清理结果。清理及独立恢复见[本地维护](../docs/data-maintenance.md)。
 - `GET /api/v1/security-events`：Trace凭证保护的治理事件白名单查询、组合筛选与分页，见[使用说明](../docs/security-events.md)。
 
 仅接受 scope 为 `aegis` 的完成 Span：`aegis.genai.v1` / INTERNAL Agent、Tool，或 `aegis.genai.v2` / CLIENT chat，以及 `aegis.graph.v1` / INTERNAL invoke_agent、`aegis.governance.v1` / INTERNAL execute_tool。无 gRPC、JSON、压缩或通用 Collector 支持。资源与属性采用白名单，异常只保存类型。数据库错误使用固定消息，不返回凭证或载荷。
 
 ## 结构与存储
 
-`api/` 负责路由与公共响应，`ingestion/` 负责解析和校验，`storage/` 负责事务、动态汇总与查询。SQL 的唯一维护位置是 `src/aegis_collector/storage/migrations/`（001 原生表、002 LLM 约束升级、003 审批、004 已审阅执行），随 Python 包分发。
+`api/` 负责路由与公共响应，`ingestion/` 负责解析和校验，`storage/` 负责事务、动态汇总与查询。SQL 随 Python 包分发，集中在 [迁移目录](src/aegis_collector/storage/migrations)。
 
 完成 Span 按 `(trace_id, span_id)` first-write-wins；重复传输不覆盖记录。整个有效批次事务写入；父节点可以迟到或来自外部服务。查询由已保存 Span 动态派生，未采集的 Token / 成本不返回零。连接超时 3 秒、语句超时 5 秒。
 
-这是本地开发服务，已有本地 producer/reviewer 角色，尚无多租户、生产身份、数据保留/删除或远程工具执行。Dashboard 的 Trace 区只读，审批区记录决定，见 [组件说明](../dashboard/README.md)。迁移不删除已有数据；未来 schema 版本会拒绝启动。完整契约见 [传输](../specs/002-collector/contracts/otlp.md)、[存储](../specs/002-collector/contracts/storage.md)、[查询](../specs/002-collector/contracts/query-api.md)。
+这是本地开发服务，具有静态 producer/reviewer/executor 角色。Dashboard 的 Trace 和数据维护区只读，审批区记录决定。迁移保留已有数据；未来 schema 版本使 readiness 检查失败。完整契约见 [传输](../specs/002-collector/contracts/otlp.md)、[存储](../specs/002-collector/contracts/storage.md)、[查询](../specs/002-collector/contracts/query-api.md)。
 
 ## LLM 与升级
 

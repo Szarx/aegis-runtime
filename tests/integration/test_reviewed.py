@@ -7,6 +7,7 @@ import uuid
 
 import psycopg
 from psycopg import sql
+from tests.fixtures.migrations import remove_maintenance
 from fastapi.testclient import TestClient
 from aegis_collector.api import create_app
 from aegis_collector.storage import PostgresSpanStore
@@ -94,6 +95,7 @@ class ReviewedPostgres(unittest.TestCase):
     def test_ac1103_schema3_upgrade_preserves_legacy_and_rebuild_preserves_claim(self):
         self.store.create_approval(legacy_payload())
         with self.store.connection() as connection:
+            remove_maintenance(connection, self.schema)
             connection.execute(sql.SQL('DROP INDEX {}.spans_action_evidence_idx').format(sql.Identifier(self.schema)))
             connection.execute(sql.SQL('DROP TABLE {}.action_reconciliations').format(sql.Identifier(self.schema)))
             connection.execute(sql.SQL('DROP TABLE {}.reviewed_actions').format(sql.Identifier(self.schema)))

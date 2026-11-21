@@ -74,7 +74,7 @@ export class QueryChannel {
   constructor(private fetcher: typeof fetch = (input, init) => fetch(input, init), private timeout = 10000) {}
   cancel() { this.generation++; this.controller?.abort() }
   async run<T>(path: string, token: string, parser: (text: string) => T, commit: (value: T) => void): Promise<boolean> {
-    if (!/^\/api\/v1\/(?:traces(?:\?|$|\/[0-9a-f]{32}$)|security-events(?:\?|$)|health$)/.test(path)) throw new ApiError('invalid')
+    if (!/^\/api\/v1\/(?:traces(?:\?|$|\/[0-9a-f]{32}$)|security-events(?:\?|$)|health$|maintenance$)/.test(path)) throw new ApiError('invalid')
     this.cancel()
     const generation = this.generation
     const controller = new AbortController()

@@ -105,8 +105,12 @@ def main():
         fetch(ports[0], '/api/v1/traces', authorized=False, status=401)
         versions = run('migrations', compose + ['exec', '-T', 'postgres', 'psql', '-U', 'aegis', '-d', 'aegis',
                        '-Atc', 'SELECT version FROM aegis.schema_version ORDER BY version']).strip().splitlines()
-        if versions != ['1', '2', '3', '4', '5']:
+        if versions != ['1', '2', '3', '4', '5', '6']:
             raise ValueError('migration mismatch')
+        maintenance = json.loads(fetch(ports[0], '/api/v1/maintenance'))
+        if (maintenance['status'] != 'ready' or maintenance['applied_versions'] != [int(value) for value in versions]
+                or maintenance['oldest_received_at'] is not None):
+            raise ValueError('maintenance status mismatch')
         run('native_agent', [sys.executable, 'examples/native-python/agent.py', '--endpoint',
                             f'http://127.0.0.1:{ports[0]}/v1/traces'])
         run('synthetic_demo', [sys.executable, 'scripts/dashboard_demo.py', '--base-url',
@@ -155,7 +159,7 @@ def main():
         else:
             raise ValueError('restart unavailable')
         report.update(status='passed', trace_count=traces['total'], security_events=events['total'],
-                      migration_versions=[1,2,3,4,5], dashboard_assets=len(assets),
+                      migration_versions=[int(value) for value in versions], dashboard_assets=len(assets),
                       authenticated_proxy=True, restart_persisted=True)
     except (OSError, ValueError, KeyError, subprocess.SubprocessError):
         report.update(status='failed', message='Inspect local stage logs; no automatic retry or data reset.')

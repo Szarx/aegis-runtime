@@ -468,6 +468,15 @@
       "disposition": "public",
       "status": "verified",
       "review": "原创设计、源码和合成故障验证摘要；不提交队列或凭证"
+    },
+    {
+      "number": "053",
+      "path": "specs/053-data-lifecycle",
+      "title": "SPEC-053 · 本地数据维护与独立恢复",
+      "group": "部署与运维",
+      "disposition": "public",
+      "status": "verified",
+      "review": "原创契约、合成测试与复现手册；不提交数据库、备份、凭证或原始验收材料"
     }
   ]
 }

@@ -1,4 +1,6 @@
 .git
+**/*.aegis.zip
+**/*.aegis.zip.part
 .venv
 tmp
 artifacts

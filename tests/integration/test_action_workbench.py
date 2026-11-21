@@ -7,6 +7,7 @@ from psycopg import sql
 from aegis_collector.api import create_app
 from aegis_collector.storage import PostgresSpanStore
 from tests.fixtures.live_server import LiveServer
+from tests.fixtures.migrations import remove_maintenance
 from tests.fixtures.reviewed import payload
 
 DATABASE=os.environ.get('AEGIS_TEST_DATABASE_URL')
@@ -94,6 +95,7 @@ class ActionWorkbenchPostgres(unittest.TestCase):
         claim={key:self.data[key] for key in ('subject','tool','permission','policy_revision','policy_digest','arguments_hmac','tool_revision','review_digest','summary','ttl_seconds')};claim['claim_id']='c'*32
         before=self.store.claim_reviewed(self.action,claim,'local-executor')
         with self.store.connection() as c:
+            remove_maintenance(c, self.schema)
             c.execute(sql.SQL('DROP TABLE {}.action_reconciliations').format(sql.Identifier(self.schema)))
             c.execute(sql.SQL('DROP INDEX {}.spans_action_evidence_idx').format(sql.Identifier(self.schema)))
             c.execute(sql.SQL('DELETE FROM {}.schema_version WHERE version=5').format(sql.Identifier(self.schema)))

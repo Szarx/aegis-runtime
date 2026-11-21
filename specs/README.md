@@ -2,7 +2,7 @@
 
 开发顺序：需求与边界 → 方案 → 实现 → 按验收验证 → 记录实际结果。每个增量组成可独立使用的完整场景。
 
-当前能力看 [能力边界](../docs/capabilities.md)，当前接口看 [049 OpenAPI](049-runtime-health/contracts/openapi.json)，最新公开交付看 [050](050-public-preview/tasks.md)。
+当前能力看 [能力边界](../docs/capabilities.md)，当前接口看 [053 OpenAPI](053-data-lifecycle/contracts/openapi.json)，最新公开交付看 [050](050-public-preview/tasks.md)。
 
 001–049 已逐项审查为可公开技术档案。每个 spec / plan / tasks 和兼容快照保留当时事实，不表示旧“待实现”“未上传”今天仍成立，也不把旧计数冒称新回归。004 的真实 OpenAI、006 的真实 Provider/首次用户体验仍未验收；后续已交付的 LangGraph 流和恢复分别见对应增量。原始日志、截图和安装缓存留在忽略目录。机器目录为 [catalog.json](catalog.json)。
 
@@ -93,3 +93,5 @@
 | 050 | 公开预览整理与交付 | [需求](050-public-preview/spec.md) · [方案](050-public-preview/plan.md) · [验收](050-public-preview/tasks.md) |
 
 052 已验证：[可靠采集与运行诊断](052-durable-delivery/spec.md)，[验收](052-durable-delivery/tasks.md)。
+
+053 本地维护与独立恢复见[需求](053-data-lifecycle/spec.md)、[方案](053-data-lifecycle/plan.md)与[验收](053-data-lifecycle/tasks.md)。

@@ -17,6 +17,17 @@ from .reviewed import ReviewedActionStore
 from .workbench import ActionWorkbenchStore
 
 
+MIGRATIONS = (
+    "001_initial.sql",
+    "002_llm_spans.sql",
+    "003_approvals.sql",
+    "004_reviewed_actions.sql",
+    "005_action_reconciliations.sql",
+    "006_maintenance.sql",
+)
+SCHEMA_VERSIONS = tuple(range(1, len(MIGRATIONS) + 1))
+
+
 class StorageError(RuntimeError):
     pass
 
@@ -29,6 +40,7 @@ class PostgresSpanStore(ApprovalStore, ReviewedActionStore, ActionWorkbenchStore
             raise ValueError("database configuration is required")
         self.database_url = database_url
         self.schema = schema
+        self.migration_lock = "aegis-migration:" + schema
         self._table = sql.SQL("{}.spans").format(sql.Identifier(schema))
 
     @contextmanager
@@ -44,44 +56,53 @@ class PostgresSpanStore(ApprovalStore, ReviewedActionStore, ActionWorkbenchStore
         except psycopg.Error:
             raise StorageError("database operation failed") from None
 
-    def migrate(self) -> None:
-        script = files("aegis_collector.storage").joinpath("migrations/001_initial.sql").read_text(encoding="utf-8")
-        version_table = sql.SQL("{}.schema_version").format(sql.Identifier(self.schema))
-        with self.connection() as connection:
-            connection.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", ["aegis-migration:" + self.schema])
-            connection.execute(sql.SQL(script).format(schema=sql.Identifier(self.schema)))
-            versions = connection.execute(sql.SQL("SELECT version FROM {}").format(version_table)).fetchall()
-            present = {row["version"] for row in versions}
-            if not present <= {1, 2, 3, 4, 5} or (present and present != set(range(1, max(present) + 1))):
-                raise StorageError("unsupported schema version")
-            connection.execute(sql.SQL("INSERT INTO {} (version) VALUES (1) ON CONFLICT DO NOTHING").format(version_table))
-            if 2 not in present:
-                upgrade = files("aegis_collector.storage").joinpath("migrations/002_llm_spans.sql").read_text(encoding="utf-8")
-                connection.execute(sql.SQL(upgrade).format(schema=sql.Identifier(self.schema)))
-                connection.execute(sql.SQL("INSERT INTO {} (version) VALUES (2)").format(version_table))
-            if 3 not in present:
-                upgrade = files("aegis_collector.storage").joinpath("migrations/003_approvals.sql").read_text(encoding="utf-8")
-                connection.execute(sql.SQL(upgrade).format(schema=sql.Identifier(self.schema)))
-                connection.execute(sql.SQL("INSERT INTO {} (version) VALUES (3)").format(version_table))
-            if 4 not in present:
-                upgrade = files("aegis_collector.storage").joinpath("migrations/004_reviewed_actions.sql").read_text(encoding="utf-8")
-                connection.execute(sql.SQL(upgrade).format(schema=sql.Identifier(self.schema)))
-                connection.execute(sql.SQL("INSERT INTO {} (version) VALUES (4)").format(version_table))
+    def relation(self, name: str) -> sql.Identifier:
+        return sql.Identifier(self.schema, name)
 
-            if 5 not in present:
-                upgrade = files("aegis_collector.storage").joinpath("migrations/005_action_reconciliations.sql").read_text(encoding="utf-8")
-                connection.execute(sql.SQL(upgrade).format(schema=sql.Identifier(self.schema)))
-                connection.execute(sql.SQL("INSERT INTO {} (version) VALUES (5)").format(version_table))
+    def versions(self, connection) -> tuple[int, ...]:
+        exists = connection.execute("SELECT to_regclass(%s) IS NOT NULL AS present",
+                                    (f"{self.schema}.schema_version",)).fetchone()
+        if not exists["present"]:
+            return ()
+        query = sql.SQL("SELECT version FROM {} ORDER BY version").format(self.relation("schema_version"))
+        return tuple(row["version"] for row in connection.execute(query))
+
+    def apply_migrations(self, connection) -> None:
+        connection.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (self.migration_lock,))
+        present = self.versions(connection)
+        if present != SCHEMA_VERSIONS[:len(present)]:
+            raise StorageError("unsupported schema version")
+        if present == SCHEMA_VERSIONS:
+            return
+        if 6 in present:
+            state = connection.execute(sql.SQL("SELECT restored_at FROM {}").format(
+                self.relation("maintenance_state"))).fetchone()
+            if not state or state["restored_at"] is not None:
+                raise StorageError("cannot migrate a recovery copy")
+        version_table = self.relation("schema_version")
+        migrations = files("aegis_collector.storage").joinpath("migrations")
+        for version in SCHEMA_VERSIONS[len(present):]:
+            script = migrations.joinpath(MIGRATIONS[version - 1]).read_text(encoding="utf-8")
+            connection.execute(sql.SQL(script).format(schema=sql.Identifier(self.schema)))
+            connection.execute(sql.SQL("INSERT INTO {} (version) VALUES (%s)").format(version_table), (version,))
+
+    def migrate(self) -> None:
+        with self.connection() as connection:
+            connection.execute("SET LOCAL lock_timeout = '5s'")
+            connection.execute("SET LOCAL statement_timeout = '120s'")
+            self.apply_migrations(connection)
 
     def ping(self) -> None:
         with self.connection(readonly=True) as connection:
             connection.execute(sql.SQL("SELECT 1 FROM {} LIMIT 1").format(self._table))
-            versions = connection.execute(sql.SQL("SELECT version FROM {}.schema_version").format(sql.Identifier(self.schema))).fetchall()
             connection.execute(sql.SQL("SELECT 1 FROM {} LIMIT 1").format(self._approvals))
             connection.execute(sql.SQL("SELECT 1 FROM {} LIMIT 1").format(self._reviewed))
             connection.execute(sql.SQL("SELECT 1 FROM {} LIMIT 1").format(self._reconciliations))
-            if {row["version"] for row in versions} != {1, 2, 3, 4, 5}:
+            if self.versions(connection) != SCHEMA_VERSIONS:
                 raise StorageError("database schema migration is required")
+            row = connection.execute(sql.SQL("SELECT 1 FROM {}").format(self.relation("maintenance_state"))).fetchone()
+            if row is None:
+                raise StorageError("database maintenance state is missing")
 
     def insert(self, records: Sequence[SpanRecord]) -> int:
         if not records:

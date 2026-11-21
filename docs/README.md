@@ -8,6 +8,7 @@
 - [已有 Agent 接入选择](existing-agent.md)、[配置统一接入](application-onboarding.md)、[前置检查](preflight.md)
 - [外部官方 ReAct 模板配方](../examples/external_react_agent/README.md)、[示例导航](../examples/README.md)
 - [平台诊断](platform-diagnostics.md)、[运行与采集健康](runtime-health.md)
+- [本地数据维护与独立恢复](data-maintenance.md)
 
 ## 轨迹与治理排查
 
@@ -35,3 +36,4 @@
 - [动作与异常处置](action-workbench.md)：检索动作、核对跨 Trace 证据并追加独立业务核验。
 
 - [可选持久采集与恢复](durable-delivery.md)：落盘、重启续传、失败分类与健康诊断。
+- [ADR-0010 恢复副本的写保护](adr/0010-read-only-recovery.md)记录旧快照的执行权风险。

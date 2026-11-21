@@ -14,9 +14,11 @@ from starlette.concurrency import run_in_threadpool
 from .. import __version__
 from ..ingestion.otlp import MAX_BODY_BYTES, MAX_NANO, InvalidPayload, TooManySpans, decode
 from ..storage import PostgresSpanStore, StorageError
+from .maintenance import STATUS_PATH as MAINTENANCE_STATUS_PATH
 from .models import ApiError, TraceDetail, TraceList
 
 MEDIA_TYPE = "application/x-protobuf"
+UNCACHED_QUERIES = {"/api/v1/security-events", MAINTENANCE_STATUS_PATH}
 
 
 def protocol_error(code: int, message: str) -> Response:
@@ -69,11 +71,11 @@ def create_app(store: PostgresSpanStore, *, api_token: str | None = None,
             if not secrets.compare_digest(supplied.encode(), expected.encode()):
                 result = protocol_error(401, "unauthorized") if request.url.path == "/v1/traces" else json_error(401, "unauthorized")
                 result.headers["WWW-Authenticate"] = "Bearer"
-                if request.url.path == '/api/v1/security-events':
+                if request.url.path in UNCACHED_QUERIES:
                     result.headers['Cache-Control']='no-store';result.headers['Vary']='Authorization'
                 return result
         result = await call_next(request)
-        if request.url.path == '/api/v1/security-events':
+        if request.url.path in UNCACHED_QUERIES:
             result.headers['Cache-Control']='no-store';result.headers['Vary']='Authorization'
         return result
 
@@ -177,4 +179,6 @@ def create_app(store: PostgresSpanStore, *, api_token: str | None = None,
     install_routes(app, store, approval_reviewer, approval_executor)
     from .security import install_routes as install_security
     install_security(app, store)
+    from .maintenance import install_routes as install_maintenance
+    install_maintenance(app, store)
     return app

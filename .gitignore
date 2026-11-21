@@ -28,6 +28,8 @@ coverage/
 *.sqlite3-journal
 *.sqlite3-wal
 *.sqlite3-shm
+*.aegis.zip
+*.aegis.zip.part
 owner.lock
 *.pem
 *.key

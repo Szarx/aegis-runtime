@@ -5,6 +5,7 @@ import uuid
 
 import psycopg
 from psycopg import sql
+from tests.fixtures.migrations import remove_maintenance
 from fastapi.testclient import TestClient
 from aegis_collector.api import create_app
 from aegis_collector.storage import PostgresSpanStore
@@ -69,6 +70,7 @@ class ApprovalPostgres(unittest.TestCase):
     def test_ac1003_schema2_upgrade_preserves_spans_and_rebuild_preserves_approvals(self):
         self.store.insert(decode(request_for().SerializeToString())[0])
         with self.store.connection() as connection:
+            remove_maintenance(connection, self.schema)
             connection.execute(sql.SQL('DROP INDEX {}.spans_action_evidence_idx').format(sql.Identifier(self.schema)))
             connection.execute(sql.SQL('DROP TABLE {}.action_reconciliations').format(sql.Identifier(self.schema)))
             connection.execute(sql.SQL("DROP TABLE {}.reviewed_actions").format(sql.Identifier(self.schema)))

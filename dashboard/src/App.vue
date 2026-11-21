@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue'
 import { ApiError, decodeDetail, decodeList, QueryChannel } from './api/client'
 import { emptyFilters } from './api/types'
 import type { Filters, TraceDetail as Detail, TraceList } from './api/types'
@@ -13,6 +13,7 @@ import { applyQueryDraft, queryDraft, queryHash, queryLink, readQueryLocation } 
 import { lazyView } from './lazyView'
 import { readReviewLocation } from './approvalLocation'
 import { signalLabels } from './trajectory'
+import { decodeMaintenance, maintenancePath, storageError } from './api/maintenance'
 const ActionWorkbench = lazyView(() => import('./views/ActionWorkbench.vue'))
 const isWorkbench = computed(() => route.value.split('?')[0] === '#/actions')
 const ApprovalInbox = lazyView(() => import('./views/ApprovalInbox.vue'))
@@ -20,6 +21,7 @@ const TraceDetail = lazyView(() => import('./views/TraceDetail.vue'))
 const SecurityEvents = lazyView(() => import('./views/SecurityEvents.vue'))
 const TrajectoryDemo = lazyView(() => import('./views/TrajectoryDemo.vue'))
 const RuntimeHealth = lazyView(() => import('./views/RuntimeHealth.vue'))
+const DataMaintenance = lazyView(() => import('./views/DataMaintenance.vue'))
 
 const density = ref<'standard' | 'compact'>('standard')
 const draftToken = ref(''), token = ref(''), connected = ref(false), connecting = ref(false)
@@ -33,10 +35,22 @@ const listChannel = new QueryChannel(), detailChannel = new QueryChannel()
 let listSequence = 0, detailSequence = 0
 const isSecurity = computed(() => route.value.split('?')[0] === '#/security-events')
 const isHealth = computed(() => route.value === '#/health')
+const isMaintenance = computed(() => route.value === '#/maintenance')
 const isReviewed = computed(() => route.value.split('?')[0] === '#/reviewed-actions')
 const reviewLocation = computed(() => isReviewed.value ? readReviewLocation(route.value) : null)
 const isDemo = computed(() => ['#/demo', '#/demo/execution', '#/demo/approval'].includes(route.value))
 const isApproval = computed(() => route.value === '#/approvals' || isReviewed.value || isWorkbench.value)
+const pageTitle = computed(() => {
+  if (isMaintenance.value) return '数据维护'
+  if (isHealth.value) return '运行与采集健康'
+  if (isSecurity.value) return '安全事件'
+  if (isWorkbench.value) return '动作与异常处置'
+  if (isReviewed.value) return '执行审批'
+  if (isApproval.value) return '审批准备'
+  if (isDemo.value) return '合成轨迹演示'
+  return '执行追踪'
+})
+watch(pageTitle, title => { document.title = 'Aegis · ' + title }, { immediate: true })
 const isList = computed(() => route.value.split('?')[0] === '#/traces' || route.value === '#' || !route.value)
 const queryLocation = computed(() => readQueryLocation(route.value === '#' ? '#/traces' : route.value))
 const invalidQuery = computed(() => (isList.value || isSecurity.value) && !queryLocation.value)
@@ -68,13 +82,17 @@ async function connect() {
   const candidate = draftToken.value.trim()
   disconnect(); draftToken.value = candidate; token.value = candidate; connecting.value = true
   const seq = ++listSequence
+  const maintenance = isMaintenance.value
   try {
-    await listChannel.run('/api/v1/traces?limit=1&offset=0',token.value,decodeList,() => { connected.value = true })
+    const onConnect = () => { connected.value = true }
+    if (maintenance) await listChannel.run(maintenancePath, token.value, decodeMaintenance, onConnect)
+    else await listChannel.run('/api/v1/traces?limit=1&offset=0', token.value, decodeList, onConnect)
     if (seq !== listSequence || !connected.value) return
     draftToken.value = ''; connecting.value = false
+    if (maintenance && isMaintenance.value) { await nextTick(); focusMain() }
     if (isList.value && !invalidQuery.value) await loadList()
     await loadDetail()
-  } catch (error) { if (seq === listSequence) listError.value = message(error) }
+  } catch (error) { if (seq === listSequence) listError.value = maintenance ? storageError(error) : message(error) }
   finally { connecting.value = false }
 }
 async function loadDetail() {
@@ -132,9 +150,10 @@ onBeforeUnmount(() => { window.removeEventListener('hashchange', onRoute); disco
       <a href="#/traces" class="brand" aria-label="Aegis 首页"><span class="brand-mark"><Icon name="shield" :size="23" /></span><span>Aegis<small>Runtime governance</small></span></a>
       <p class="nav-label">工作台</p>
       <nav aria-label="主导航">
-        <a href="#/traces" title="执行追踪" :aria-current="!isApproval && !isSecurity && !isHealth ? 'page' : undefined" :class="['nav-item', { active: !isApproval && !isSecurity && !isHealth }]"><Icon name="activity" /><span>执行追踪</span></a>
+        <a href="#/traces" title="执行追踪" :aria-current="!isApproval && !isSecurity && !isHealth && !isMaintenance ? 'page' : undefined" :class="['nav-item', { active: !isApproval && !isSecurity && !isHealth && !isMaintenance }]"><Icon name="activity" /><span>执行追踪</span></a>
         <a href="#/security-events" title="安全事件" :aria-current="isSecurity ? 'page' : undefined" :class="['nav-item', { active: isSecurity }]"><Icon name="shield" /><span>安全事件</span></a>
         <a href="#/health" title="运行与采集健康" :aria-current="isHealth ? 'page' : undefined" :class="['nav-item', { active: isHealth }]"><Icon name="activity" /><span>运行与采集健康</span></a>
+        <a href="#/maintenance" title="数据维护" :aria-current="isMaintenance ? 'page' : undefined" :class="['nav-item', { active: isMaintenance }]"><Icon name="layers" /><span>数据维护</span></a>
         <span class="nav-label nav-section">人工审核</span>
         <a href="#/actions" :class="['nav-item', {active:isWorkbench}]" :aria-current="isWorkbench?'page':undefined"><Icon name="check" /><span>动作与处置</span></a>
         <a href="#/reviewed-actions" title="执行审批" :aria-current="isReviewed ? 'page' : undefined" :class="['nav-item', { active: isReviewed }]"><Icon name="check" /><span>执行审批</span></a>
@@ -144,7 +163,7 @@ onBeforeUnmount(() => { window.removeEventListener('hashchange', onRoute); disco
       <div class="sidebar-footer"><span class="tiny-dot" :class="{ online: connected }" />{{ connected ? 'Trace 会话已连接' : 'Trace 未连接' }}</div>
     </aside>
     <div class="workspace">
-      <header class="topbar"><div class="breadcrumb">工作台 <span>/</span> <strong>{{ isWorkbench ? '动作与异常处置' : isDemo ? '合成轨迹演示' : isHealth ? '运行与采集健康' : isSecurity ? '安全事件' : isReviewed ? '执行审批' : isApproval ? '审批准备' : '执行追踪' }}</strong><span v-if="traceId">/ 详情</span></div><div class="topbar-actions"><div class="density-switch" role="group" aria-label="显示密度"><button type="button" :aria-pressed="density === 'standard'" @click="density = 'standard'">标准</button><button type="button" :aria-pressed="density === 'compact'" @click="density = 'compact'">紧凑</button></div><span v-if="isDemo" class="connection-indicator">离线示例</span><div v-else-if="!isApproval" class="connection-indicator"><span class="tiny-dot" :class="{ online: connected }" /><span>{{ connected ? '会话已连接' : '未连接 Collector' }}</span><button v-if="connected" class="text-button" @click="disconnect">断开</button></div></div></header>
+      <header class="topbar"><div class="breadcrumb">工作台 <span>/</span> <strong>{{ pageTitle }}</strong><span v-if="traceId">/ 详情</span></div><div class="topbar-actions"><div class="density-switch" role="group" aria-label="显示密度"><button type="button" :aria-pressed="density === 'standard'" @click="density = 'standard'">标准</button><button type="button" :aria-pressed="density === 'compact'" @click="density = 'compact'">紧凑</button></div><span v-if="isDemo" class="connection-indicator">离线示例</span><div v-else-if="!isApproval" class="connection-indicator"><span class="tiny-dot" :class="{ online: connected }" /><span>{{ connected ? '会话已连接' : '未连接 Collector' }}</span><button v-if="connected" class="text-button" @click="disconnect">断开</button></div></div></header>
       <main id="main-content" tabindex="-1">
         <TrajectoryDemo v-if="isDemo" :hash="route" />
         <section v-else-if="isReviewed && !reviewLocation" class="panel detail-state"><h1>审批地址无效</h1><a class="back-link" href="#/reviewed-actions">打开执行审批</a></section>
@@ -153,10 +172,11 @@ onBeforeUnmount(() => { window.removeEventListener('hashchange', onRoute); disco
         <section v-else-if="invalidQuery" class="panel detail-state"><h1>查询地址无效</h1><p>请从列表重新选择筛选条件。</p><a class="back-link" :href="isSecurity ? '#/security-events' : '#/traces'">清空地址条件</a></section>
         <SecurityEvents v-else-if="isSecurity && connected" :token="token" :hash="route" :page-url="pageUrl" @navigate="navigateQuery" />
         <RuntimeHealth v-else-if="isHealth && connected" :token="token" />
+        <DataMaintenance v-else-if="isMaintenance && connected" :token="token" />
         <template v-else-if="!connected">
-          <div class="page-heading"><div><h1>{{ isHealth ? '运行与采集健康' : isSecurity ? '安全事件' : '执行追踪' }}</h1><p class="subtitle">查询 Agent、模型与工具的执行记录。</p></div></div>
-          <section class="connect-card panel"><div class="connect-icon"><Icon name="plug" :size="22" /></div><h2>连接数据源</h2><p>使用当前工作区的 Collector 凭证。连接后可查询追踪和安全事件。</p><form class="connect-form" @submit.prevent="connect"><label for="token">Bearer token <span>仅保存在当前页面</span></label><div><input id="token" v-model="draftToken" type="password" autocomplete="off" placeholder="未配置认证时可留空" :disabled="connecting" /><button class="primary-button" :disabled="connecting">{{ connecting ? '正在连接…' : '连接 Collector' }}</button></div></form><p v-if="listError" class="notice error-notice" role="alert">{{ listError }}</p><div class="connect-meta"><span><i class="tiny-dot" />同源 API</span><span>Agent / LLM / Tool 追踪</span><span>默认不采集原始内容</span></div></section>
-          <p class="connection-help">尚未接入？先<a href="#/demo" class="demo-link">打开合成轨迹演示 ↗</a>，体验模型耗时、人工审批和恢复执行。</p>
+          <div class="page-heading"><div><h1>{{ pageTitle }}</h1><p class="subtitle">{{ isMaintenance ? '检查 PostgreSQL 迁移、存储与清理状态。' : '查询 Agent、模型与工具的执行记录。' }}</p></div></div>
+          <section class="connect-card panel"><div class="connect-icon"><Icon name="plug" :size="22" /></div><h2>连接数据源</h2><p>使用当前工作区的 Collector 查询凭证。{{ isMaintenance ? '连接后可查看存储状态。' : '连接后可查询追踪和安全事件。' }}</p><form class="connect-form" @submit.prevent="connect"><label for="token">Bearer token <span>仅保存在当前页面</span></label><div><input id="token" v-model="draftToken" type="password" autocomplete="off" placeholder="未配置认证时可留空" :disabled="connecting" /><button class="primary-button" :disabled="connecting">{{ connecting ? '正在连接…' : '连接 Collector' }}</button></div></form><p v-if="listError" class="notice error-notice" role="alert">{{ listError }}</p><div v-if="!isMaintenance" class="connect-meta"><span><i class="tiny-dot" />同源 API</span><span>Agent / LLM / Tool 追踪</span><span>默认不采集原始内容</span></div></section>
+          <p v-if="!isMaintenance" class="connection-help">尚未接入？先<a href="#/demo" class="demo-link">打开合成轨迹演示 ↗</a>，体验模型耗时、人工审批和恢复执行。</p>
         </template>
         <template v-else-if="isList">
           <div class="page-heading"><div><h1>执行追踪</h1><p class="subtitle">查询 Agent、模型与工具的执行记录。</p></div><button class="secondary-button" :disabled="listBusy" @click="loadList()"><Icon name="refresh" :class="{ spinning: listBusy }" :size="15" /> {{ listBusy ? '刷新中…' : '刷新追踪' }}</button></div>

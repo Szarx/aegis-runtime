@@ -1,0 +1,43 @@
+{
+  "spec": "SPEC-053",
+  "status": "passed",
+  "verified_on": "2026-11-21",
+  "postgresql": "16.15",
+  "python": {
+    "run": 413,
+    "postgres_integration": 74,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "dashboard": {
+    "run": 114,
+    "failures": 0,
+    "skipped": 0,
+    "types": "passed",
+    "production_build": "passed",
+    "bundle_budget": "passed",
+    "browser_workflow": "passed",
+    "keyboard": "passed",
+    "narrow_viewport_px": 390
+  },
+  "source_snapshot": {
+    "candidate_files": 695,
+    "sha256_before_and_after": "61041ca11a8c5332fe4572e603bf12df81ce886773e8eb95c971e462fed5fd8e",
+    "scope": "Working-tree candidate at full regression before recording final acceptance."
+  },
+  "platform": {
+    "status": "passed",
+    "images": "Previously verified official archives and locked dependency caches",
+    "uncached_online_pull": "blocked by registry authentication connection reset",
+    "migration_versions": [1, 2, 3, 4, 5, 6],
+    "traces": 15,
+    "spans": 32,
+    "security_events": 13,
+    "authenticated_proxy": true,
+    "restart_persisted": true,
+    "real_provider_requests": 0
+  },
+  "isolated_collector_wheel": "passed",
+  "existing_openapi_contracts": "passed"
+}

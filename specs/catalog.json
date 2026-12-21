@@ -477,6 +477,24 @@
       "disposition": "public",
       "status": "verified",
       "review": "原创契约、合成测试与复现手册；不提交数据库、备份、凭证或原始验收材料"
+    },
+    {
+      "number": "054",
+      "path": "specs/054-trace-lab",
+      "title": "SPEC-054 · 本地轨迹实验室与运行回归对比",
+      "group": "Dashboard",
+      "disposition": "public",
+      "status": "verified",
+      "review": "原创比较逻辑、合成案例和验证摘要，不提交用户文件或编译产物"
+    },
+    {
+      "number": "055",
+      "path": "specs/055-agent-integration",
+      "title": "SPEC-055 · 真实 Agent 接入与运行诊断",
+      "group": "观测与适配",
+      "disposition": "public",
+      "status": "verified",
+      "review": "原创适配、合成测试和复现步骤，仅引用官方上游，排除下载源码与运行文件"
     }
   ]
 }

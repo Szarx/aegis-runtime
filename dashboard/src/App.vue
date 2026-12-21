@@ -10,6 +10,7 @@ import StatusBadge from './components/StatusBadge.vue'
 import Icon from './components/Icon.vue'
 import CopyValue from './components/CopyValue.vue'
 import { applyQueryDraft, queryDraft, queryHash, queryLink, readQueryLocation } from './queryLocation'
+import { comparisonIds } from './lab/online'
 import { lazyView } from './lazyView'
 import { readReviewLocation } from './approvalLocation'
 import { signalLabels } from './trajectory'
@@ -21,6 +22,8 @@ const TraceDetail = lazyView(() => import('./views/TraceDetail.vue'))
 const SecurityEvents = lazyView(() => import('./views/SecurityEvents.vue'))
 const TrajectoryDemo = lazyView(() => import('./views/TrajectoryDemo.vue'))
 const RuntimeHealth = lazyView(() => import('./views/RuntimeHealth.vue'))
+const TraceLab = lazyView(() => import('./views/TraceLab.vue'))
+const OnlineComparison = lazyView(() => import('./views/OnlineComparison.vue'))
 const DataMaintenance = lazyView(() => import('./views/DataMaintenance.vue'))
 
 const density = ref<'standard' | 'compact'>('standard')
@@ -40,7 +43,18 @@ const isReviewed = computed(() => route.value.split('?')[0] === '#/reviewed-acti
 const reviewLocation = computed(() => isReviewed.value ? readReviewLocation(route.value) : null)
 const isDemo = computed(() => ['#/demo', '#/demo/execution', '#/demo/approval'].includes(route.value))
 const isApproval = computed(() => route.value === '#/approvals' || isReviewed.value || isWorkbench.value)
+const isLab = computed(() => route.value === '#/lab')
+const compareIds = computed(() => comparisonIds(route.value))
+const selectedRuns = ref<string[]>([])
+const compareReturn = ref('#/traces')
+function startComparison() {
+  if (selectedRuns.value.length !== 2) return
+  compareReturn.value = route.value
+  window.location.hash = '#/compare/' + selectedRuns.value.join('/')
+}
 const pageTitle = computed(() => {
+  if (isLab.value) return '轨迹实验室'
+  if (compareIds.value) return '运行对比'
   if (isMaintenance.value) return '数据维护'
   if (isHealth.value) return '运行与采集健康'
   if (isSecurity.value) return '安全事件'
@@ -65,6 +79,7 @@ const message = (error: unknown) => error instanceof ApiError ? error.message : 
 
 function focusMain() { document.getElementById('main-content')?.focus() }
 function disconnect() {
+  selectedRuns.value = []
   listSequence++; detailSequence++; listChannel.cancel(); detailChannel.cancel()
   updatedAt.value = ''; token.value = ''; draftToken.value = ''; connected.value = false; connecting.value = false
   listing.value = undefined; detail.value = undefined; listBusy.value = false; detailBusy.value = false; listError.value = ''; detailError.value = ''
@@ -150,7 +165,8 @@ onBeforeUnmount(() => { window.removeEventListener('hashchange', onRoute); disco
       <a href="#/traces" class="brand" aria-label="Aegis 首页"><span class="brand-mark"><Icon name="shield" :size="23" /></span><span>Aegis<small>Runtime governance</small></span></a>
       <p class="nav-label">工作台</p>
       <nav aria-label="主导航">
-        <a href="#/traces" title="执行追踪" :aria-current="!isApproval && !isSecurity && !isHealth && !isMaintenance ? 'page' : undefined" :class="['nav-item', { active: !isApproval && !isSecurity && !isHealth && !isMaintenance }]"><Icon name="activity" /><span>执行追踪</span></a>
+        <a href="#/traces" title="执行追踪" :aria-current="!isApproval && !isSecurity && !isHealth && !isMaintenance && !isLab ? 'page' : undefined" :class="['nav-item', { active: !isApproval && !isSecurity && !isHealth && !isMaintenance && !isLab }]"><Icon name="activity" /><span>执行追踪</span></a>
+        <a href="#/lab" title="轨迹实验室" aria-label="轨迹实验室" :aria-current="isLab ? 'page' : undefined" :class="['nav-item', {active:isLab}]"><Icon name="compare" /><span>轨迹实验室</span></a>
         <a href="#/security-events" title="安全事件" :aria-current="isSecurity ? 'page' : undefined" :class="['nav-item', { active: isSecurity }]"><Icon name="shield" /><span>安全事件</span></a>
         <a href="#/health" title="运行与采集健康" :aria-current="isHealth ? 'page' : undefined" :class="['nav-item', { active: isHealth }]"><Icon name="activity" /><span>运行与采集健康</span></a>
         <a href="#/maintenance" title="数据维护" :aria-current="isMaintenance ? 'page' : undefined" :class="['nav-item', { active: isMaintenance }]"><Icon name="layers" /><span>数据维护</span></a>
@@ -159,13 +175,15 @@ onBeforeUnmount(() => { window.removeEventListener('hashchange', onRoute); disco
         <a href="#/reviewed-actions" title="执行审批" :aria-current="isReviewed ? 'page' : undefined" :class="['nav-item', { active: isReviewed }]"><Icon name="check" /><span>执行审批</span></a>
         <a href="#/approvals" title="审批准备" :aria-current="isApproval && !isReviewed && !isWorkbench ? 'page' : undefined" :class="['nav-item', { active: isApproval && !isReviewed && !isWorkbench }]"><Icon name="clock" /><span>审批准备</span></a>
       </nav>
-      <div class="sidebar-note"><span class="environment-label"><span class="tiny-dot" />本地工作区</span><span class="version">v0.1 · 开发预览</span></div>
+      <div class="sidebar-note"><span class="environment-label"><span class="tiny-dot" />本地工作区</span><span class="version">v0.0.1 · 开发预览</span></div>
       <div class="sidebar-footer"><span class="tiny-dot" :class="{ online: connected }" />{{ connected ? 'Trace 会话已连接' : 'Trace 未连接' }}</div>
     </aside>
     <div class="workspace">
-      <header class="topbar"><div class="breadcrumb">工作台 <span>/</span> <strong>{{ pageTitle }}</strong><span v-if="traceId">/ 详情</span></div><div class="topbar-actions"><div class="density-switch" role="group" aria-label="显示密度"><button type="button" :aria-pressed="density === 'standard'" @click="density = 'standard'">标准</button><button type="button" :aria-pressed="density === 'compact'" @click="density = 'compact'">紧凑</button></div><span v-if="isDemo" class="connection-indicator">离线示例</span><div v-else-if="!isApproval" class="connection-indicator"><span class="tiny-dot" :class="{ online: connected }" /><span>{{ connected ? '会话已连接' : '未连接 Collector' }}</span><button v-if="connected" class="text-button" @click="disconnect">断开</button></div></div></header>
+      <header class="topbar"><div class="breadcrumb">工作台 <span>/</span> <strong>{{ pageTitle }}</strong><span v-if="traceId">/ 详情</span></div><div class="topbar-actions"><div class="density-switch" role="group" aria-label="显示密度"><button type="button" :aria-pressed="density === 'standard'" @click="density = 'standard'">标准</button><button type="button" :aria-pressed="density === 'compact'" @click="density = 'compact'">紧凑</button></div><span v-if="isLab" class="connection-indicator">本地分析</span><span v-else-if="isDemo" class="connection-indicator">离线示例</span><div v-else-if="!isApproval" class="connection-indicator"><span class="tiny-dot" :class="{ online: connected }" /><span>{{ connected ? '会话已连接' : '未连接 Collector' }}</span><button v-if="connected" class="text-button" @click="disconnect">断开</button></div></div></header>
       <main id="main-content" tabindex="-1">
-        <TrajectoryDemo v-if="isDemo" :hash="route" />
+        <TraceLab v-if="isLab" integrated />
+        <OnlineComparison v-else-if="compareIds && connected" :key="route" :ids="compareIds" :token="token" :return-to="compareReturn" />
+        <TrajectoryDemo v-else-if="isDemo" :hash="route" />
         <section v-else-if="isReviewed && !reviewLocation" class="panel detail-state"><h1>审批地址无效</h1><a class="back-link" href="#/reviewed-actions">打开执行审批</a></section>
         <ActionWorkbench v-else-if="isWorkbench" />
         <ApprovalInbox v-else-if="isApproval" :key="route" :reviewed="isReviewed" :action-id="reviewLocation?.actionId" :return-to="reviewLocation?.returnTo" />
@@ -175,6 +193,11 @@ onBeforeUnmount(() => { window.removeEventListener('hashchange', onRoute); disco
         <DataMaintenance v-else-if="isMaintenance && connected" :token="token" />
         <template v-else-if="!connected">
           <div class="page-heading"><div><h1>{{ pageTitle }}</h1><p class="subtitle">{{ isMaintenance ? '检查 PostgreSQL 迁移、存储与清理状态。' : '查询 Agent、模型与工具的执行记录。' }}</p></div></div>
+          <a v-if="isList" class="lab-entry panel" href="#/lab">
+            <Icon name="compare" :size="24" />
+            <span><strong>哪一步让 Agent 变慢了？</strong><small>对比两次运行，查模型耗时、重试与策略变化。可以直接打开 SDK 的 JSONL。</small></span>
+            <span>试用轨迹实验室 ↗</span>
+          </a>
           <section class="connect-card panel"><div class="connect-icon"><Icon name="plug" :size="22" /></div><h2>连接数据源</h2><p>使用当前工作区的 Collector 查询凭证。{{ isMaintenance ? '连接后可查看存储状态。' : '连接后可查询追踪和安全事件。' }}</p><form class="connect-form" @submit.prevent="connect"><label for="token">Bearer token <span>仅保存在当前页面</span></label><div><input id="token" v-model="draftToken" type="password" autocomplete="off" placeholder="未配置认证时可留空" :disabled="connecting" /><button class="primary-button" :disabled="connecting">{{ connecting ? '正在连接…' : '连接 Collector' }}</button></div></form><p v-if="listError" class="notice error-notice" role="alert">{{ listError }}</p><div v-if="!isMaintenance" class="connect-meta"><span><i class="tiny-dot" />同源 API</span><span>Agent / LLM / Tool 追踪</span><span>默认不采集原始内容</span></div></section>
           <p v-if="!isMaintenance" class="connection-help">尚未接入？先<a href="#/demo" class="demo-link">打开合成轨迹演示 ↗</a>，体验模型耗时、人工审批和恢复执行。</p>
         </template>
@@ -186,7 +209,12 @@ onBeforeUnmount(() => { window.removeEventListener('hashchange', onRoute); disco
               <details class="advanced-filters"><summary>时间范围</summary><div class="filter-fields"><label>开始时间 · 从<input v-model="draft.after" type="datetime-local" step="0.001" /></label><label>开始时间 · 至<input v-model="draft.before" type="datetime-local" step="0.001" /></label></div></details>
               <div class="filter-actions"><span class="filter-applied">{{ activeFilterCount ? `已应用 ${activeFilterCount} 项筛选` : '未应用筛选' }}</span><button type="button" class="text-button" @click="clearFilters">清空</button><button class="secondary-button">应用筛选</button></div></form></QueryFilters>
             <p v-if="listError" class="notice error-notice" role="alert">{{ listError }} <button class="text-button" @click="loadList()">重试</button></p>
-            <div class="table-scroll" :aria-busy="listBusy"><table><thead><tr><th>Agent / Trace ID</th><th>Trace 状态</th><th>治理信号</th><th>开始时间 · 本地</th><th>执行时长</th><th>节点</th><th><span class="sr-only">打开</span></th></tr></thead><tbody><tr v-for="trace in listing?.items" :key="trace.trace_id"><td><a class="trace-link" :href="traceHash(trace.trace_id,undefined,queryHash('traces',applied,offset))"><span class="list-agent-icon"><Icon name="layers" :size="15" /></span><span><strong>{{ trace.agent_names.join(' / ') || '未命名 Agent' }}</strong><small class="mono">{{ trace.trace_id.slice(0, 12) }}<span>…</span></small></span></a></td><td><StatusBadge :status="trace.status" :outcome="trace.graph_outcome" /></td><td><span v-if="trace.governance_signal" class="trace-signal">{{ signalLabels[trace.governance_signal] }}</span><span v-else class="muted" aria-label="无可用治理信号">—</span></td><td class="mono time-cell" :title="trace.start_time_unix_nano.toString()">{{ formatDate(trace.start_time_unix_nano) }}</td><td class="mono">{{ formatDuration(trace.duration_ns) }}</td><td><span class="span-count mono">{{ trace.span_count }}</span></td><td><a :href="traceHash(trace.trace_id,undefined,queryHash('traces',applied,offset))" :aria-label="'查看 Trace ' + trace.trace_id" class="arrow-link"><Icon name="arrow" :size="15" /></a></td></tr></tbody></table></div>
+            <div v-if="selectedRuns.length" class="pick-bar">
+              <span role="status">{{ selectedRuns.length === 1 ? '再选一条作为候选，可翻页' : '已选两条运行' }}</span>
+              <button v-for="(id,i) in selectedRuns" :key="id" class="secondary-button" :title="'移除 ' + id" @click="selectedRuns.splice(i,1)">{{ i ? 'B' : 'A' }} · {{ id.slice(0,8) }} ×</button>
+              <button class="primary-button" :disabled="selectedRuns.length !== 2" @click="startComparison">对比运行</button>
+            </div>
+            <div class="table-scroll" :aria-busy="listBusy"><table><thead><tr><th>对比</th><th>Agent / Trace ID</th><th>Trace 状态</th><th>治理信号</th><th>开始时间 · 本地</th><th>执行时长</th><th>节点</th><th><span class="sr-only">打开</span></th></tr></thead><tbody><tr v-for="trace in listing?.items" :key="trace.trace_id"><td><input v-model="selectedRuns" class="pick" type="checkbox" :value="trace.trace_id" :aria-label="'对比 ' + trace.trace_id" :disabled="trace.span_count > 500 || (selectedRuns.length >= 2 && !selectedRuns.includes(trace.trace_id))" :title="trace.span_count > 500 ? '超过 500 节点，请查看单条轨迹' : '选择运行进行对比'" /></td><td><a class="trace-link" :href="traceHash(trace.trace_id,undefined,queryHash('traces',applied,offset))"><span class="list-agent-icon"><Icon name="layers" :size="15" /></span><span><strong>{{ trace.agent_names.join(' / ') || '未命名 Agent' }}</strong><small class="mono">{{ trace.trace_id.slice(0, 12) }}<span>…</span></small></span></a></td><td><StatusBadge :status="trace.status" :outcome="trace.graph_outcome" /></td><td><span v-if="trace.governance_signal" class="trace-signal">{{ signalLabels[trace.governance_signal] }}</span><span v-else class="muted" aria-label="无可用治理信号">—</span></td><td class="mono time-cell" :title="trace.start_time_unix_nano.toString()">{{ formatDate(trace.start_time_unix_nano) }}</td><td class="mono">{{ formatDuration(trace.duration_ns) }}</td><td><span class="span-count mono">{{ trace.span_count }}</span></td><td><a :href="traceHash(trace.trace_id,undefined,queryHash('traces',applied,offset))" :aria-label="'查看 Trace ' + trace.trace_id" class="arrow-link"><Icon name="arrow" :size="15" /></a></td></tr></tbody></table></div>
             <div v-if="!listing?.items.length && !listError" class="empty-state"><Icon name="activity" :size="25" /><h3>{{ listBusy ? '正在查询执行记录' : '还没有匹配的 Trace' }}</h3><p v-if="!listBusy">运行原生示例，或调整筛选条件后刷新。</p></div>
             <footer class="table-footer"><span>{{ listing?.items.length ? `${offset + 1}–${offset + listing.items.length}` : '0' }} / {{ listing?.total ?? '—' }} 条记录</span><div><button class="page-button" :disabled="offset === 0 || listBusy" aria-label="上一页" @click="page(-1)">←</button><span>第 {{ offset / 20 + 1 }} 页</span><button class="page-button" :disabled="!listing || offset + 20 >= listing.total || offset + 20 > 10000 || listBusy" aria-label="下一页" @click="page(1)">→</button></div></footer>
           </section><p class="page-note"><span class="tiny-dot" />查询链接包含已应用条件和页码；打开后仍需连接。仅展示已记录的执行，用量未知时保持未知。</p>
@@ -198,4 +226,11 @@ onBeforeUnmount(() => { window.removeEventListener('hashchange', onRoute); disco
   </div>
 </template>
 
-<style scoped>.trace-list>.panel-heading{flex-wrap:wrap}.trace-list>.panel-heading>.copy-value{margin-left:auto}.trace-list>.panel-heading>.muted{margin-left:auto}.trace-signal{color:#d4ba78}.demo-link{margin:0 4px;color:#bdb4e7;text-decoration:underline;text-underline-offset:3px}@media(max-width:440px){.trace-list>.panel-heading>.muted{flex-basis:100%}}</style>
+<style scoped>
+.lab-entry{display:flex;gap:16px;align-items:center;max-width:560px;margin:32px auto 0;padding:18px;color:var(--accent);border-color:#3c465e}
+.lab-entry:hover{background:#202330}.lab-entry strong{color:var(--text-primary)}.lab-entry small{display:block;color:var(--muted);margin-top:4px}
+.lab-entry span:last-child{font-size:12px;white-space:nowrap}.lab-entry+.connect-card{margin-top:18px}
+.pick-bar{display:flex;align-items:center;gap:10px;padding:12px 16px;flex-wrap:wrap;background:#202432;font-size:12px}
+.pick{width:17px;height:17px;accent-color:var(--accent);cursor:pointer}.pick:disabled{cursor:default}
+@media(max-width:580px){.lab-entry{flex-wrap:wrap}.lab-entry svg{display:none}}
+.trace-list>.panel-heading{flex-wrap:wrap}.trace-list>.panel-heading>.copy-value{margin-left:auto}.trace-list>.panel-heading>.muted{margin-left:auto}.trace-signal{color:#d4ba78}.demo-link{margin:0 4px;color:#bdb4e7;text-decoration:underline;text-underline-offset:3px}@media(max-width:440px){.trace-list>.panel-heading>.muted{flex-basis:100%}}</style>

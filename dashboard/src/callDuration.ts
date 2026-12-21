@@ -5,6 +5,7 @@ export interface RankedCall { span: Span; duration: bigint; share: string; barWi
 export function rankCalls(detail: TraceDetail): { total: number; invalid: number; rows: RankedCall[] } {
   const received = new Map<string,Span>()
   for (const span of detail.spans) {
+    if (span.attributes['aegis.decision.effect'] === 'deny') continue
     if (span.attributes['aegis.mapping.version'] === 'aegis.governance.v2' && span.attributes['aegis.approval.phase'] === 'request') continue
     if (span.trace_id === detail.trace.trace_id && ((span.operation === 'chat' && span.kind === 'CLIENT') ||
         (span.operation === 'execute_tool' && span.kind === 'INTERNAL')) && !received.has(span.span_id)) received.set(span.span_id,span)

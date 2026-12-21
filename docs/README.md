@@ -4,6 +4,7 @@
 
 ## 首次使用与接入
 
+- [Trace Lab 离线试用与命令行](trace-lab.md)、[OpenAI Agents SDK 四模式验证](../examples/openai-agents/README.md)
 - [快速开始](quickstart.md)、[本地三服务部署](../deploy/docker/README.md)、[合成演示](dashboard-demo.md)
 - [已有 Agent 接入选择](existing-agent.md)、[配置统一接入](application-onboarding.md)、[前置检查](preflight.md)
 - [外部官方 ReAct 模板配方](../examples/external_react_agent/README.md)、[示例导航](../examples/README.md)

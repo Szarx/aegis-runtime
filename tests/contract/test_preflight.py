@@ -18,14 +18,24 @@ class Preflight(unittest.TestCase):
 
     def test_ac1701_profiles_match_without_importing_optional_packages(self):
         for profile,names in PROFILES.items():
+            pins=baseline(ROOT,profile)
             with self.subTest(profile=profile),patch('builtins.__import__',side_effect=AssertionError('application imports forbidden')):
                 # baseline already loaded tomllib in setUp; even cached import
                 # statements are forbidden, so isolate the metadata-only phase.
-                with patch('scripts.doctor.baseline',return_value=self.pins):
-                    report=inspect_environment(profile,reader=self.pins.__getitem__)
+                with patch('scripts.doctor.baseline',return_value=pins):
+                    report=inspect_environment(profile,reader=pins.__getitem__)
             self.assertEqual(report['status'],'passed')
             self.assertEqual([row['name'] for row in report['packages']],list(names))
             self.assertEqual(report['reviewed_environment']['status'],'not_run')
+
+    def test_agents_client_pin_isolated_from_graph_baseline(self):
+        agents=baseline(ROOT,'openai-agents')
+        self.assertNotEqual(agents['openai'],self.pins['openai'])
+        self.assertEqual(baseline(ROOT,'langgraph')['openai'],self.pins['openai'])
+        mixed={**agents,'openai':self.pins['openai']}
+        report=inspect_environment('openai-agents',reader=mixed.__getitem__)
+        self.assertEqual(report['status'],'failed')
+        self.assertEqual([p['name'] for p in report['packages'] if p['status']=='mismatch'],['openai'])
 
     def test_ac1701_missing_mismatch_and_metadata_errors_do_not_echo_values(self):
         def missing(name):raise metadata.PackageNotFoundError('private-path secret-value')
@@ -72,8 +82,9 @@ class Preflight(unittest.TestCase):
 
     def test_ac1703_real_cli_current_stdlib_only_and_isolated_core(self):
         cases=[(Path(sys.executable),[],0),(Path(sys.executable),['-S'],1)]
-        isolated=ROOT/'tmp/spec015-final-isolated/Scripts/python.exe'
-        if isolated.is_file():cases.append((isolated,[],0))
+        # Only run a deliberately selected clean install, never an old checkout's tmp interpreter.
+        isolated=os.environ.get('AEGIS_TEST_CORE_PYTHON')
+        if isolated:cases.append((Path(isolated),[],0))
         evidence=[]
         for python,flags,expected in cases:
             command=[str(python),'-I',*flags,str(ROOT/'scripts/doctor.py'),'--json']

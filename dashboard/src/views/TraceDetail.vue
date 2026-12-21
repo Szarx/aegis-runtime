@@ -5,6 +5,7 @@ import { buildTree, exactDate, formatDuration, displayName, operationClass, oper
 import Timeline from '../components/Timeline.vue'
 import Trajectory from '../components/Trajectory.vue'
 import StatusBadge from '../components/StatusBadge.vue'
+import RunDiagnostics from '../components/RunDiagnostics.vue'
 import UsageSummary from '../components/UsageSummary.vue'
 import CopyValue from '../components/CopyValue.vue'
 import CallDurationRank from '../components/CallDurationRank.vue'
@@ -13,7 +14,7 @@ import { traceHash, traceNodeLink, traceReturn } from '../traceLocation'
 import { reviewActionLink } from '../approvalLocation'
 import { isGoverned, receivedSignal, signalLabels } from '../trajectory'
 
-const props = defineProps<{ detail: TraceDetail; dense?: boolean; spanId?: string; pageUrl?: string; returnTo?: string; demo?: boolean }>()
+const props = defineProps<{ detail: TraceDetail; dense?: boolean; spanId?: string; pageUrl?: string; returnTo?: string; demo?: boolean; embedded?: boolean }>()
 const emit = defineEmits<{ select: [id: string] }>()
 const returnLink = computed(() => traceReturn(props.returnTo))
 const selectedId = ref(''), nodeQuery = ref(''), nodeFilter = ref<NodeFilter>('all')
@@ -30,6 +31,13 @@ watch(() => props.detail, () => { clearNodes(); selectedId.value = requestedSele
 watch(() => props.spanId, id => { if (id !== selectedId.value) { clearNodes(); selectedId.value = requestedSelection() } })
 function selectNode(id: string) { selectedId.value = id; if (id) emit('select',id) }
 const visibleRows = computed(() => filterTraceRows(rows.value, nodeFilter.value, nodeQuery.value))
+const treeSize = 50
+const treePage = computed(() => Math.max(0, Math.floor(visibleRows.value.findIndex(row => row.span.span_id === selectedId.value) / treeSize)))
+const treeRows = computed(() => visibleRows.value.slice(treePage.value * treeSize, (treePage.value+1) * treeSize))
+function turnTree(delta: number) {
+  const row = visibleRows.value[(treePage.value + delta) * treeSize]
+  if (row) selectNode(row.span.span_id)
+}
 watch(visibleRows, visible => { if (!visible.some(row => row.span.span_id === selectedId.value)) selectNode(visible[0]?.span.span_id || '') })
 function clearNodes() { nodeQuery.value = ''; nodeFilter.value = 'all' }
 async function locateRanked(id: string) {
@@ -56,6 +64,7 @@ const signal = computed(() => props.detail.trace.governance_signal ?? receivedSi
 const approvalLink = computed(() => {
   const span = selected.value
   if (!span || !governed.value || span.attributes['aegis.decision.effect'] !== 'require_approval') return
+  if (props.embedded) return
   if (props.demo) return '#/demo/approval'
   return reviewActionLink(span.attributes['aegis.action.id'], traceHash(props.detail.trace.trace_id, span.span_id, props.returnTo))
 })
@@ -63,7 +72,7 @@ const approvalLink = computed(() => {
 
 <template>
   <div class="detail-view">
-    <a v-if="!demo" class="back-link" :href="returnLink.href">← {{ returnLink.label }}</a>
+    <a v-if="!demo && !embedded" class="back-link" :href="returnLink.href">← {{ returnLink.label }}</a>
     <div class="detail-heading"><div><h1>{{ detail.trace.agent_names.join(' / ') || '执行详情' }}</h1><p class="trace-id"><CopyValue :value="detail.trace.trace_id" label="Trace ID" /></p></div><div class="trace-outcomes"><span>Trace 状态 <StatusBadge :status="detail.trace.status" :outcome="detail.trace.graph_outcome" /></span><strong v-if="signal">{{ signalLabels[signal] }}</strong></div></div>
     <div class="detail-metrics">
       <div><span>执行时长</span><strong>{{ formatDuration(detail.trace.duration_ns) }}</strong></div>
@@ -72,7 +81,8 @@ const approvalLink = computed(() => {
     </div>
     <p v-if="warnings.length" class="notice warning" role="status">执行关系不完整：{{ warnings.filter(row => row.relation === 'missing').length }} 个缺失 / 外部父节点，{{ warnings.filter(row => row.relation === 'cycle').length }} 个循环关系已断开展示。原始 parent ID 保留。</p>
     <p v-if="missingRequestedSpan" class="notice warning" role="status">指定节点尚未到达或不在此 Trace 中，当前显示已接收链路；未额外查询或创建节点。</p>
-    <p v-if="approvalRequests" class="notice warning" role="status">本次 Agent 调用含 {{ approvalRequests }} 个审批请求快照；Agent 返回不代表工具已执行。当前决定与执行状态请在审批收件箱核对。</p>
+    <p v-if="approvalRequests" class="notice warning" role="status">本次 Agent 调用含 {{ approvalRequests }} 个审批请求快照；Agent 返回不代表工具已执行。{{ embedded ? '当前审批结果无法从快照推断。' : '当前决定与执行状态请在审批收件箱核对。' }}</p>
+    <RunDiagnostics :detail="detail" @select="locateRanked" />
     <UsageSummary v-if="hasLlm" :detail="detail" />
     <div class="detail-grid">
       <section class="panel execution-panel">
@@ -80,13 +90,20 @@ const approvalLink = computed(() => {
         <div class="node-filters"><label>查找节点<input v-model="nodeQuery" maxlength="128" placeholder="名称、服务、规则或 ID" /></label><label>节点类型<select v-model="nodeFilter"><option value="all">全部节点</option><option value="error">仅异常</option><option value="invoke_agent">Agent</option><option value="chat">LLM</option><option value="execute_tool">Tool</option></select></label><button class="text-button" @click="clearNodes">重置节点筛选</button></div>
         <Trajectory v-if="visibleRows.length && view === 'trajectory'" ref="trajectory" :rows="visibleRows" :origin="detail.trace.start_time_unix_nano" :duration="detail.trace.duration_ns" :selected="selectedId" @select="selectNode" />
         <div v-else-if="visibleRows.length" class="execution-body">
-          <div ref="treeContainer" class="tree-column" role="group" aria-label="执行节点"><div class="axis-label">SPAN / DURATION</div><button v-for="row in visibleRows" :key="row.span.span_id" class="tree-row" :class="{ selected: selectedId === row.span.span_id }" :data-span-id="row.span.span_id" :tabindex="selectedId === row.span.span_id ? 0 : -1" @keydown="onNodeKey" :style="{ height: `${rowHeight}px`, paddingLeft: `${12 + Math.min(row.depth, 6) * 15}px` }" :aria-pressed="selectedId === row.span.span_id" @click="selectNode(row.span.span_id)">
+          <div ref="treeContainer" class="tree-column" role="group" aria-label="执行节点"><div class="axis-label">SPAN / DURATION</div><button v-for="row in treeRows" :key="row.span.span_id" class="tree-row" :class="{ selected: selectedId === row.span.span_id }" :data-span-id="row.span.span_id" :tabindex="selectedId === row.span.span_id ? 0 : -1" @keydown="onNodeKey" :style="{ height: `${rowHeight}px`, paddingLeft: `${12 + Math.min(row.depth, 6) * 15}px` }" :aria-pressed="selectedId === row.span.span_id" @click="selectNode(row.span.span_id)">
             <span class="node-icon" :class="operationClass(row.span.operation)">{{ operationSymbol(row.span.operation) }}</span><span class="node-title" :title="row.span.name">{{ displayName(row.span.name) }}<small v-if="['closed', 'incomplete', 'cancelled', 'denied', 'awaiting_approval'].includes(String(spanOutcome(row.span)))">{{ statusLabel(row.span.status, spanOutcome(row.span)) }}</small><small v-if="row.relation !== 'normal'">{{ row.relation === 'missing' ? '父节点未到达' : '循环关系' }}</small></span><span v-if="row.span.status === 'ERROR'" class="error-dot" title="异常">!</span><span class="node-duration mono">{{ formatDuration(row.span.end_time_unix_nano - row.span.start_time_unix_nano) }}</span>
           </button></div>
-          <Timeline :rows="visibleRows" :row-height="rowHeight" :origin="detail.trace.start_time_unix_nano" :duration="detail.trace.duration_ns" :selected="selectedId" @select="selectNode" />
+          <Timeline :rows="treeRows" :row-height="rowHeight" :origin="detail.trace.start_time_unix_nano" :duration="detail.trace.duration_ns" :selected="selectedId" @select="selectNode" />
         </div>
         <div v-else class="empty-state"><h3>没有匹配的节点</h3><p>筛选只影响视图，完整 Trace 和用量保持。</p><button class="text-button" @click="clearNodes">显示全部节点</button></div>
-        <div class="panel-foot">显示 {{ visibleRows.length }} / {{ rows.length }} 个节点 · 相对 Trace 起点 · ↑ ↓ 切换，Home / End 首尾 · 0 ns 保留标记</div>
+        <div v-if="view === 'tree' && visibleRows.length > treeSize" class="table-footer">
+          <span>树节点 {{ treePage * treeSize + 1 }}–{{ treePage * treeSize + treeRows.length }} / {{ visibleRows.length }} · 全轨迹时间轴</span>
+          <div>
+            <button class="page-button" :disabled="!treePage" aria-label="树上一页" @click="turnTree(-1)">←</button>
+            <button class="page-button" :disabled="(treePage + 1) * treeSize >= visibleRows.length" aria-label="树下一页" @click="turnTree(1)">→</button>
+          </div>
+        </div>
+        <div class="panel-foot">匹配 {{ visibleRows.length }} / {{ rows.length }} 个节点 · 相对 Trace 起点 · ↑ ↓ 切换，Home / End 首尾 · 0 ns 保留标记</div>
         <CallDurationRank :detail="detail" @select="locateRanked" />
       </section>
       <section v-if="selected" class="panel span-panel">

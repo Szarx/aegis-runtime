@@ -2,6 +2,8 @@
 **/*.aegis.zip
 **/*.aegis.zip.part
 .venv
+.venv-*
+**/build
 tmp
 artifacts
 **/__pycache__

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aegis-runtime-policy"
-version = "0.1.0.dev0"
+version = "0.0.1"
 description = "Aegis local exact-match tool authorization policies"
 readme = "README.md"
 requires-python = ">=3.11"

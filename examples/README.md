@@ -1,5 +1,9 @@
 # Example Agents
 
+[OpenAI Agents SDK 天气助手](openai-agents/README.md) 在独立环境对比原版、观测、允许和拒绝。可以打开 JSONL，或直接写入本机 Collector。
+
+[Trace Lab 退款助手](../docs/trace-lab.md) 用真实 SDK 和 Runtime 生成两次运行。可直接查看超时重试和退款被拒绝的轨迹，无需数据库和模型凭证。
+
 状态：原生 Python 示例已可运行；OpenAI 已完成官方 SDK 合成 HTTP/SSE 离线验证；DeepSeek 真实调用已按 SPEC-005 验收，LangGraph 真实框架 / 合成模型已按 SPEC-006 验收；框架内真实模型未验收。
 
 1. [Native Python](native-python/README.md)：无需外部凭证的第一个闭环。

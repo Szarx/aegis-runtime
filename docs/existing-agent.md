@@ -8,6 +8,7 @@ Aegis 服务不需要 LLM；模型仍由 Agent 的客户端调用。先确定需
 
 | 需求 | 接入方式 | 需要修改的位置 |
 | --- | --- | --- |
+| OpenAI Agents 单 Agent 的函数工具 | [openai_agents.run / run_sync](../examples/openai-agents/README.md) | 替换 Runner 入口，治理时绑定宿主策略和权限，模型计时需另包客户端 |
 | 先看一次 Agent 调用边界 | 原生入口 `aegis.observe`；已有编译图 `observe_graph` | Agent 宿主入口 |
 | 看内部 LLM 时长/用量 | `wrap_openai` 或显式 DeepSeek 工厂 | 构造/传入模型客户端处 |
 | 看工具调用 | `aegis.tool` | 工具转成框架schema之前 |

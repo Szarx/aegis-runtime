@@ -12,7 +12,7 @@ def request_for(
     resource.resource.attributes.add(key="service.name").value.string_value = service
     scope = resource.scope_spans.add()
     scope.scope.name = "aegis"
-    scope.scope.version = "0.1.0.dev0"
+    scope.scope.version = "0.0.1"
     label = agent if operation == "invoke_agent" else "lookup"
     step = scope.spans.add(
         trace_id=trace.to_bytes(16, "big"), span_id=span.to_bytes(8, "big"),

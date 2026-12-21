@@ -1,6 +1,8 @@
 <script setup lang="ts">
 withDefaults(defineProps<{ name: string; size?: number }>(), { size: 18 })
 const paths: Record<string, string> = {
+  compare: 'M4 6h10v4H4z M9 14h11v4H9z M4 3v18',
+  folder: 'M3 19V5h7l2 3h9v11Z M3 11h18',
   copy: 'M8 8h12v13H8Z M16 8V3H3v13h5',
   activity: 'M3 12h4l3-8 4 16 3-8h4',
   shield: 'M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6Z M9 12l2 2 4-4',

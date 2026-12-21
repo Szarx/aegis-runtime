@@ -5,6 +5,7 @@
 ```text
 python scripts/doctor.py
 python scripts/doctor.py --profile langgraph --json
+python scripts/doctor.py --profile openai-agents --json
 python scripts/doctor.py --profile reviewed-async-graph --json
 ```
 
@@ -13,6 +14,7 @@ python scripts/doctor.py --profile reviewed-async-graph --json
 | profile | 检查集合 |
 | --- | --- |
 | native | SDK、OTel API/SDK/语义版本、typing-extensions，共5包 |
+| openai-agents | 专用环境的 SDK、Policy、Runtime、OTel API/SDK 和 Runtime 可选依赖中固定的 openai-agents 与 openai。见[独立安装](../examples/openai-agents/README.md) |
 | langgraph | native，加LangGraph/core/checkpoint/prebuilt/sdk及OpenAI/httpx2，共12包 |
 | reviewed-async-graph | native，加图5包、Policy/Runtime、HTTPX和SQLite/aiosqlite/sqlite-vec，共16包 |
 

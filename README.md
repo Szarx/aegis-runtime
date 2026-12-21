@@ -4,16 +4,60 @@
 
 Aegis 接入已有 Agent，让执行过程可读、工具操作可控、人工决定可追溯。平台本身不依赖 LLM，也不需要模型密钥。
 
-**当前为早期公开预览，版本 `0.1.0.dev0`。** 适合本地试用和集成验证；尚无生产身份、多租户、分布式恢复或完整审计保证。项目使用 [Apache-2.0](LICENSE)，尚未向 PyPI/npm 发布安装包。
+**源码版本 `0.0.1`，早期预览。** 适合本地试用和集成验证；尚无生产身份、多租户、分布式恢复或完整审计保证。项目使用 [Apache-2.0](LICENSE)，尚未向 PyPI/npm 发布安装包。
+
+[Trace Lab](docs/trace-lab.md) · [OpenAI Agents SDK](examples/openai-agents/README.md) · [LangGraph ReAct](examples/external_react_agent/README.md) · [版本与下载](https://github.com/Szarx/aegis-runtime/releases)
+
+## 新版 Agent 为什么更慢了？
+
+**Try it offline.** Open `aegis-lab.html` from a [Trace Lab release](https://github.com/Szarx/aegis-runtime/releases) or build it below. Inspect a synthetic refund agent, compare two runs and find the blocked tool. No API key required. [English controls guide](docs/trace-lab-start.md).
+
+如版本页提供 `aegis-trace-lab-*.zip`，下载解压后打开 `aegis-lab.html` 即可。也可以从源码构建。
+
+**[Trace Lab · 离线轨迹实验室](docs/trace-lab.md)** 可以直接分析 SDK 文件。只体验对比功能需要 Node.js 22.12+（22.x）或 24+，无需启动 Docker、数据库或模型服务。首次安装需要访问 npm。
+
+```sh
+git clone https://github.com/Szarx/aegis-runtime.git
+cd aegis-runtime/dashboard
+npm ci
+npm run lab
+```
+
+双击 `dashboard/build/aegis-lab.html`。独立文件可离线打开，内含三条合成轨迹。也可以从完整工作台左侧进入「轨迹实验室」。
+
+| 退款助手 · 合成示例 | 原版 A | 改版 B | 可以查到的变化 |
+| --- | ---: | ---: | --- |
+| 总时长 | 1.24 s | 3.18 s | 同一时间轴对比 |
+| 模型调用 | 750 ms | 2.10 s | 切换模型，输入 Token 从 640 升到 1,430 |
+| 查订单 | 1 次 | 2 次 | 首次超时，随后重试 |
+| 退款 | 允许 | 阻止 | 查看命中规则，阻止耗时不算工具提速 |
+
+点「治理变化」定位退款节点，或打开自己的 JSONL。已连接的用户可以在执行追踪列表跨页勾选两条运行。命令行工具也能检查耗时、异常与策略变化，生成只含汇总指标的 Markdown。详见[用法与 CI 示例](docs/trace-lab.md)。
+
+## 让现有 Agent 跑一次
+
+已有 OpenAI Agents SDK 单 Agent 和本地函数工具时，可以保留工具定义，替换一次调用入口。下面使用已初始化的 Aegis SDK、宿主提供的身份策略和一个天气工具。
+
+```python
+from aegis_runtime import openai_agents
+
+result = await openai_agents.run(
+    agent, question,
+    runtime=runtime,
+    permissions={"get_weather": "weather.read"},
+)
+```
+
+[天气助手快速验证](examples/openai-agents/README.md) 用真实 Runner 和进程内合成模型响应，对照原版、观测、允许与拒绝。前三种各执行一次天气函数，拒绝时执行零次。想接入实际模型计时，请在创建模型时显式包装客户端。需要人工审核和单次恢复时，试用 [LangGraph ReAct](examples/external_react_agent/README.md)。
 
 ## 能做什么
 
 | 能力 | 当前支持 |
 | --- | --- |
-| 观测 | Python Agent / Tool、OpenAI 兼容客户端、DeepSeek、显式 LangGraph 四类调用；父子关系、生命周期耗时、可获得的 Token 用量 |
+| 观测 | Python Agent / Tool、OpenAI 兼容客户端、DeepSeek、OpenAI Agents SDK 本地工具、显式 LangGraph 四类调用；父子关系、生命周期耗时、可获得的 Token 用量 |
 | 工具治理 | 本地 Policy：allow / deny / require_approval；同步/异步工具与配置驱动接入 |
 | 人工审批 | 独立申请、审核、执行角色；完整参数审阅、宿主显式单次领取/恢复；受约束的本机 SQLite 审批图恢复 |
-| 排查 | 执行轨迹、树/时间线、慢调用、治理事件筛选与导出、候选策略离线回放 |
+| 排查 | 运行对比、树/时间线、慢调用、重复与异常定位、治理事件筛选与导出、候选策略离线回放 |
 | 运行健康 | 可选 SDK 心跳、活动 Trace 和队列/失败计数；单 Collector 进程内的失联快照 |
 | 数据维护 | 查看存储与迁移，预览并确认清理旧 Trace，核验备份和独立只读恢复 |
 
@@ -101,7 +145,7 @@ LLM 调用另用模型 Wrapper，已有图用 LangGraph Adapter；权限判断�
 - [全部 SPEC 分类与验收](specs/README.md)：历史设计与验收不代表当前状态
 - [公开材料与交付检查](docs/github-readiness.md) · [第三方归属](THIRD_PARTY_NOTICES.md)
 
-开发环境运行 `python scripts/check.py --postgres` 验证 Python / 专用 PostgreSQL；前端依赖安装后运行 `python scripts/check_dashboard.py`。公开检查与最终实际结果见 [SPEC-050](specs/050-public-preview/tasks.md)。测试不需要真实模型凭证。
+开发环境运行 `python scripts/check.py --postgres` 验证 Python / 专用 PostgreSQL；前端依赖安装后运行 `python scripts/check_dashboard.py`。当前本机验收见 [SPEC-055](specs/055-agent-integration/tasks.md)，首次公开审查见 [SPEC-050](specs/050-public-preview/tasks.md)。测试不需要真实模型凭证。
 
 - [动作与异常处置](docs/action-workbench.md)：检索动作、核对跨 Trace 证据并追加独立业务核验。
 

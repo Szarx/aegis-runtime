@@ -50,7 +50,10 @@ class SecurityProtocol(unittest.TestCase):
 
     def test_ac2001_openapi_additive_and_matches_new_snapshot(self):
         current=create_app(None).openapi()
-        self.assertEqual(current,json.loads((ROOT/'specs/053-data-lifecycle/contracts/openapi.json').read_text(encoding='utf-8')))
+        self.assertEqual(current['info']['version'], '0.0.1')
+        previous = json.loads((ROOT/'specs/053-data-lifecycle/contracts/openapi.json').read_text(encoding='utf-8'))
+        current['info']['version'] = previous['info']['version']
+        self.assertEqual(current, previous)
         current['paths'].pop('/api/v1/maintenance')
         current['components']['schemas'].pop('StorageSummary')
         current['components']['schemas'].pop('RetentionReceipt')

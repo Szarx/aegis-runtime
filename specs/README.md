@@ -2,7 +2,7 @@
 
 开发顺序：需求与边界 → 方案 → 实现 → 按验收验证 → 记录实际结果。每个增量组成可独立使用的完整场景。
 
-当前能力看 [能力边界](../docs/capabilities.md)，当前接口看 [053 OpenAPI](053-data-lifecycle/contracts/openapi.json)，最新公开交付看 [050](050-public-preview/tasks.md)。
+当前能力看 [能力边界](../docs/capabilities.md)，当前接口看 [053 OpenAPI](053-data-lifecycle/contracts/openapi.json)，本批接入与交付验收看 [055](055-agent-integration/tasks.md)，首次公开交付见 [050](050-public-preview/tasks.md)。
 
 001–049 已逐项审查为可公开技术档案。每个 spec / plan / tasks 和兼容快照保留当时事实，不表示旧“待实现”“未上传”今天仍成立，也不把旧计数冒称新回归。004 的真实 OpenAI、006 的真实 Provider/首次用户体验仍未验收；后续已交付的 LangGraph 流和恢复分别见对应增量。原始日志、截图和安装缓存留在忽略目录。机器目录为 [catalog.json](catalog.json)。
 
@@ -82,6 +82,8 @@
 | 039 | Trace节点深链与可复制定位 | [需求](039-trace-node-links/spec.md) · [方案](039-trace-node-links/plan.md) · [验收](039-trace-node-links/tasks.md) |
 | 043 | 可复现的列表查询地址 | [需求](043-query-links/spec.md) · [方案](043-query-links/plan.md) · [验收](043-query-links/tasks.md) |
 | 044 | 关联Trace与来源查询返回 | [需求](044-trace-return/spec.md) · [方案](044-trace-return/plan.md) · [验收](044-trace-return/tasks.md) |
+| 054 | 本地轨迹实验室与运行回归对比 | [需求](054-trace-lab/spec.md) · [方案](054-trace-lab/plan.md) · [验收](054-trace-lab/tasks.md) |
+| 055 | 真实 Agent 接入与运行诊断 | [需求](055-agent-integration/spec.md) · [方案](055-agent-integration/plan.md) · [验收](055-agent-integration/tasks.md) |
 
 ## 仓库与交付
 

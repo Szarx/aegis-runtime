@@ -11,7 +11,7 @@ const ranking = computed(() => rankCalls(props.detail))
 <template>
   <details class="duration-rank">
     <summary>调用耗时排行 <span>{{ ranking.total }} 个已接收模型 / 工具调用</span></summary>
-    <p class="duration-scope">取完整已接收 Trace 中最长的 20 个调用；审批请求阶段不计入工具执行排行。调用可能嵌套或重叠，不能相加当总执行时间或关键路径；不代表模型服务端纯推理时间。</p>
+    <p class="duration-scope">取完整已接收 Trace 中最长的 20 个调用；拒绝和审批请求阶段不计入工具执行排行。调用可能嵌套或重叠，不能相加当总执行时间或关键路径；不代表模型服务端纯推理时间。</p>
     <p v-if="ranking.invalid" class="duration-invalid" role="status">{{ ranking.invalid }} 个调用的时间或 ID 无效，未参与排行。</p>
     <div v-if="ranking.rows.length" class="table-scroll"><table class="duration-table"><thead><tr><th>调用 / 服务</th><th>记录耗时</th><th>占 Trace 时长 · 约</th><th>定位</th></tr></thead><tbody>
       <tr v-for="row in ranking.rows" :key="row.span.span_id"><td><strong>{{ displayName(row.span.name) }}</strong><small>{{ operationLabel(row.span.operation) }} · {{ row.span.service_name }}</small></td><td class="mono" :title="row.duration.toString() + ' ns'">{{ formatDuration(row.duration) }}</td><td><span class="duration-bar" aria-hidden="true"><i :style="{width:row.barWidth + '%'}" /></span><span class="mono duration-share">{{ row.share }}</span></td><td><button class="text-button" type="button" :aria-label="'定位调用 ' + row.span.name + ' ' + row.span.span_id" @click="$emit('select',row.span.span_id)">定位</button></td></tr>

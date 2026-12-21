@@ -12,6 +12,8 @@ NATIVE=('aegis-runtime-sdk','opentelemetry-api','opentelemetry-sdk','opentelemet
 GRAPH=('langgraph','langchain-core','langgraph-checkpoint','langgraph-prebuilt','langgraph-sdk')
 PROFILES={
     'native':NATIVE,
+    'openai-agents':('aegis-runtime-sdk','aegis-runtime-policy','aegis-runtime-control',
+                     'opentelemetry-api','opentelemetry-sdk','openai-agents','openai'),
     'langgraph':NATIVE+GRAPH+('openai','httpx2'),
     'reviewed-async-graph':NATIVE+GRAPH+('aegis-runtime-policy','aegis-runtime-control','httpx',
         'langgraph-checkpoint-sqlite','aiosqlite','sqlite-vec'),
@@ -20,7 +22,7 @@ NOT_CHECKED=['transitive dependency resolution','module imports and native binar
     'model requests or credentials','Collector/Docker connectivity','server roles/authentication','human onboarding time']
 
 
-def baseline(root):
+def baseline(root, profile='native'):
     import tomllib
     pins={}
     for line in (root/'requirements-dev.lock').read_text(encoding='utf-8').splitlines():
@@ -32,7 +34,12 @@ def baseline(root):
     for folder in ('sdk/python','runtime','policy-engine'):
         project=tomllib.loads((root/folder/'pyproject.toml').read_text(encoding='utf-8'))['project']
         pins[project['name']]=project['version']
-    for name in {name for names in PROFILES.values() for name in names}:
+        if profile=='openai-agents' and folder=='runtime':
+            # This optional integration uses the client's own pin in a separate environment.
+            extra = dict(item.split('==') for item in project['optional-dependencies']['openai-agents'])
+            if set(extra) != {'openai','openai-agents'}:raise ValueError()
+            pins.update(extra)
+    for name in PROFILES[profile]:
         # This report exposes only the repository's public numeric version baseline.
         import re
         if not re.fullmatch(r'[0-9]+(?:\.[0-9]+)*(?:[ab][0-9]+|rc[0-9]+|\.dev[0-9]+)?',pins[name]):raise ValueError()
@@ -61,7 +68,7 @@ def inspect_environment(profile='native', *, check_reviewed_env=False, root=ROOT
         'python':'.'.join(str(value) for value in release),'python_status':'matched' if release[:2]>=(3,11) else 'unsupported',
         'packages':[],'reviewed_environment':{'status':'not_run','checks':[]},'not_checked':list(NOT_CHECKED)}
     if report['python_status']!='matched':return report
-    try:pins=baseline(root)
+    try:pins=baseline(root,profile)
     except Exception:
         report['baseline_status']='unavailable';return report
     report['baseline_status']='matched'

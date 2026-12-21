@@ -439,7 +439,7 @@ class SDKAcceptance(unittest.TestCase):
             self.assertEqual(record["resource"]["telemetry.sdk.name"], "opentelemetry")
             self.assertEqual(record["resource"]["telemetry.sdk.language"], "python")
             self.assertEqual(record["resource"]["telemetry.sdk.version"], "1.45.1")
-            self.assertEqual(record["scope"], {"name": "aegis", "version": "0.1.0.dev0"})
+            self.assertEqual(record["scope"], {"name": "aegis", "version": "0.0.1"})
             self.assertLessEqual(set(record["attributes"]), {
                 "gen_ai.operation.name", "gen_ai.agent.name", "gen_ai.tool.name",
                 "aegis.tool.permission", "aegis.mapping.version", "error.type"
